@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Notification } from "@/lib/notifications";
 
@@ -21,6 +22,10 @@ type Feedback = {
   message: string;
 };
 
+function getNotificationText(text: string) {
+  return text.replace(/ \[\[helpdesk-thread:[0-9a-f-]{36}\]\]$/, "");
+}
+
 export default function NotificationBell({
   userId,
   initialNotifications,
@@ -31,11 +36,14 @@ export default function NotificationBell({
   const [notifications, setNotifications] = useState(initialNotifications);
   const [open, setOpen] = useState(false);
   const [realtimeReady, setRealtimeReady] = useState(false);
-  const [helpdeskToast, setHelpdeskToast] = useState<string | null>(null);
+  const [helpdeskToast, setHelpdeskToast] = useState<{ text: string; threadId: string } | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const knownNotificationIds = useRef(new Set(initialNotifications.map((item) => item.id)));
   const dropdownRef = useRef<HTMLDivElement>(null);
   const supabase = useMemo(() => createClient(), []);
+  const pathname = usePathname();
+  const router = useRouter();
+  const isInHelpdeskChat = /^\/(admin|fakultas)\/helpdesk\/[^/]+\/?$/.test(pathname);
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   function showFeedback(nextFeedback: Feedback) {
@@ -61,11 +69,16 @@ export default function NotificationBell({
 
   useEffect(() => {
     function showHelpdeskToast(notification: Notification) {
-      if (
+      if (isInHelpdeskChat) return;
+      const threadMatch = notification.text.match(/ \[\[helpdesk-thread:([0-9a-f-]{36})\]\]$/i);
+      if (threadMatch && (
         notification.text.startsWith("Pesan Help Desk baru") ||
         notification.text.startsWith("Pesan baru di Help Desk:")
-      ) {
-        setHelpdeskToast(notification.text);
+      )) {
+        setHelpdeskToast({
+          text: getNotificationText(notification.text),
+          threadId: threadMatch[1],
+        });
         window.setTimeout(() => setHelpdeskToast(null), 5000);
       }
     }
@@ -141,7 +154,7 @@ export default function NotificationBell({
       window.clearInterval(refreshTimer);
       void supabase.removeChannel(channel);
     };
-  }, [supabase, userId]);
+  }, [isInHelpdeskChat, supabase, userId]);
 
   async function markRead(id: string) {
     const { error } = await supabase
@@ -272,7 +285,7 @@ export default function NotificationBell({
                     onClick={() => !notification.read && void markRead(notification.id)}
                     className="min-w-0 flex-1 text-left"
                   >
-                    <p className="text-sm font-semibold text-[#1B2A4B]">{notification.text}</p>
+                    <p className="text-sm font-semibold text-[#1B2A4B]">{getNotificationText(notification.text)}</p>
                     <p className="mt-1 text-[11px] text-[#5B5A55]">{relativeTime(notification.created_at)}</p>
                   </button>
                   <button
@@ -300,7 +313,7 @@ export default function NotificationBell({
           </div>
         </div>
       )}
-      {helpdeskToast && typeof document !== "undefined" && createPortal(
+      {helpdeskToast && !isInHelpdeskChat && typeof document !== "undefined" && createPortal(
         <div
           role="status"
           aria-live="polite"
@@ -312,10 +325,20 @@ export default function NotificationBell({
               <path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.8 9.8 0 0 1-4-.8L3 21l1.8-4.2A8.1 8.1 0 0 1 3 11.5 8.6 8.6 0 0 1 12 3a8.6 8.6 0 0 1 9 8.5Z" />
             </svg>
           </span>
-          <div className="min-w-0">
+          <button
+            type="button"
+            onClick={() => {
+              const section = pathname.startsWith("/fakultas") ? "fakultas" : "admin";
+              router.push(`/${section}/helpdesk/${helpdeskToast.threadId}`);
+              setHelpdeskToast(null);
+            }}
+            className="min-w-0 flex-1 text-left"
+            aria-label="Buka percakapan Helpdesk"
+          >
             <p className="text-xs font-bold text-[#F7E8B7]">Pesan Helpdesk baru</p>
-            <p className="mt-0.5 truncate text-sm font-semibold text-white">{helpdeskToast}</p>
-          </div>
+            <p className="mt-0.5 truncate text-sm font-semibold text-white">{helpdeskToast.text}</p>
+            <p className="mt-1 text-[11px] text-white/75">Klik untuk membuka percakapan</p>
+          </button>
           <button
             type="button"
             aria-label="Tutup notifikasi Helpdesk"

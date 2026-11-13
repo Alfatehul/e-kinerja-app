@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { createPortal } from "react-dom";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 
 export default function FormModal({
@@ -82,42 +83,44 @@ export default function FormModal({
       >
         {label}
       </button>
-      {visible && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#17231D]/45 p-3 backdrop-blur-sm sm:p-6"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) hideModal();
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            className={`relative my-auto flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-[#F5F7F5] shadow-2xl ${dialogClassName ?? "max-w-3xl"}`}
+      {visible && typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-[#17231D]/45 p-3 backdrop-blur-sm sm:p-6"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) hideModal();
+            }}
           >
-            {showTitle && (
-              <div className="shrink-0 border-b border-[#DCE6DF] bg-white px-5 py-4">
-                <h2 className="pr-10 text-base font-bold leading-snug text-[#17231D] sm:text-lg">
-                  {title}
-                </h2>
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-label={title}
+              className={`relative my-auto flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-[#F5F7F5] shadow-2xl ${dialogClassName ?? "max-w-3xl"}`}
+            >
+              {showTitle && (
+                <div className="shrink-0 border-b border-[#DCE6DF] bg-white px-5 py-4">
+                  <h2 className="pr-10 text-base font-bold leading-snug text-[#17231D] sm:text-lg">
+                    {title}
+                  </h2>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={hideModal}
+                aria-label={`Tutup ${title.toLowerCase()}`}
+                className="absolute right-4 top-4 z-10 rounded-lg border border-[#DCE6DF] bg-white p-2 text-[#64736A] transition hover:bg-[#F5F8F5]"
+              >
+                <XMarkIcon className="h-5 w-5" />
+              </button>
+              <div
+                className={`form-modal-content min-h-0 overflow-y-auto text-left ${showTitle ? "p-3 sm:p-5" : "p-1 sm:p-3"}`}
+              >
+                {children}
               </div>
-            )}
-            <button
-              type="button"
-              onClick={hideModal}
-              aria-label={`Tutup ${title.toLowerCase()}`}
-              className="absolute right-4 top-4 z-10 rounded-lg border border-[#DCE6DF] bg-white p-2 text-[#64736A] transition hover:bg-[#F5F8F5]"
-            >
-              <XMarkIcon className="h-5 w-5" />
-            </button>
-            <div
-              className={`form-modal-content min-h-0 overflow-y-auto text-left ${showTitle ? "p-3 sm:p-5" : "p-1 sm:p-3"}`}
-            >
-              {children}
-            </div>
-          </section>
-        </div>
-      )}
+            </section>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

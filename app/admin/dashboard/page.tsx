@@ -1,9 +1,5 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import DashboardCharts from "@/components/DashboardCharts";
-import FacultyAchievementRanking, {
-  type FacultyAchievement,
-} from "@/components/FacultyAchievementRanking";
 import {
   DashboardPanel,
   DashboardStatCard,
@@ -12,6 +8,14 @@ import {
 import DashboardAnnouncements, {
   type DashboardAnnouncement,
 } from "@/components/DashboardAnnouncements";
+import FacultyIndicatorTable, {
+  type Faculty as DashboardFaculty,
+  type FacultyAssignment,
+} from "@/components/FacultyIndicatorTable";
+import DashboardAchievementPanel, {
+  type DashboardFacultyAchievement,
+} from "@/components/DashboardAchievementPanel";
+import { getIndicatorYear } from "@/lib/indicator-period";
 
 type Indicator = {
   id: string;
@@ -19,12 +23,16 @@ type Indicator = {
   deadline: string | null;
   code: string;
   name: string;
+  unit: string | null;
+  period: string | null;
+  quarter: string | null;
 };
 type Assignment = {
   id: string;
   indicator_id: string;
   faculty_id: string;
   realization: number;
+  realization_unit: string | null;
   status: string;
 };
 
@@ -34,16 +42,29 @@ export default async function AdminDashboardPage() {
     { data: indicators },
     { data: assignments },
     { data: faculties },
+    { data: dashboardFaculties, error: dashboardFacultyError },
+    { data: dashboardAssignments, error: dashboardAssignmentError },
     { data: proposals },
     { data: revisions },
     { data: announcements },
     { data: facultyAchievements, error: facultyAchievementsError },
   ] = await Promise.all([
-    supabase.from("indicators").select("id, target, deadline, code, name"),
+    supabase
+      .from("indicators")
+      .select("id, target, deadline, code, name, unit, period, quarter"),
     supabase
       .from("indicator_assignments")
-      .select("id, indicator_id, faculty_id, realization, status"),
+      .select(
+        "id, indicator_id, faculty_id, realization, realization_unit, status",
+      ),
     supabase.from("faculties").select("id, name, code").eq("status", "Aktif"),
+    supabase.from("faculties").select("id, name, code, status").order("name"),
+    supabase
+      .from("indicator_assignments")
+      .select(
+        "id, faculty_id, realization, status, document_link, indicators(id, code, name, category, target, unit, deadline)",
+      )
+      .order("created_at", { ascending: true }),
     supabase
       .from("budget_proposals")
       .select("id, status, number, program, created_at")
@@ -58,7 +79,10 @@ export default async function AdminDashboardPage() {
       .order("pinned", { ascending: false })
       .order("publish_date", { ascending: false })
       .limit(4),
-    supabase.rpc("get_faculty_achievement_summary"),
+    supabase.rpc("get_faculty_achievement_summary_filtered", {
+      p_year: null,
+      p_quarter: null,
+    }),
   ]);
   if (facultyAchievementsError) {
     throw new Error(
@@ -68,6 +92,51 @@ export default async function AdminDashboardPage() {
 
   const indicatorData = (indicators ?? []) as Indicator[];
   const assignmentData = (assignments ?? []) as Assignment[];
+  const availableYears = [
+    ...new Set(
+      indicatorData
+        .map((indicator) => getIndicatorYear(indicator.period, indicator.deadline))
+        .filter((indicatorYear): indicatorYear is string => Boolean(indicatorYear)),
+    ),
+  ].sort((a, b) => b.localeCompare(a));
+  const facultyDirectory = (dashboardFaculties ?? []) as DashboardFaculty[];
+  const facultyIndicatorAssignments = (dashboardAssignments ?? []).map(
+    (assignment) => ({
+      ...assignment,
+      indicators: Array.isArray(assignment.indicators)
+        ? (assignment.indicators[0] ?? null)
+        : assignment.indicators,
+    }),
+  ) as FacultyAssignment[];
+  const indicatorTotals = new Map<
+    string,
+    { facultyIds: Set<string>; realizationByUnit: Map<string, number> }
+  >();
+  for (const assignment of assignmentData) {
+    if (assignment.status === "Belum Diisi") continue;
+
+    const indicator = indicatorData.find(
+      (item) => item.id === assignment.indicator_id,
+    );
+    if (!indicator) continue;
+
+    const total = indicatorTotals.get(indicator.id) ?? {
+      facultyIds: new Set<string>(),
+      realizationByUnit: new Map<string, number>(),
+    };
+    const unit = assignment.realization_unit?.trim() || indicator.unit || "";
+    total.facultyIds.add(assignment.faculty_id);
+    total.realizationByUnit.set(
+      unit,
+      (total.realizationByUnit.get(unit) ?? 0) +
+        Number(assignment.realization ?? 0),
+    );
+    indicatorTotals.set(indicator.id, total);
+  }
+  const indicatorSummary = indicatorData.flatMap((indicator) => {
+    const total = indicatorTotals.get(indicator.id);
+    return total ? [{ indicator, ...total }] : [];
+  });
   const pct = (realization: number, target: number | null) =>
     target == null
       ? realization > 0
@@ -115,29 +184,15 @@ export default async function AdminDashboardPage() {
     .filter((indicator) => indicator.days >= 0 && indicator.days <= 14)
     .sort((a, b) => a.days - b.days)
     .slice(0, 5);
-  const facultyPerf = (faculties ?? []).map((faculty) => {
-    const related = assignmentData.filter(
-      (assignment) => assignment.faculty_id === faculty.id,
-    );
-    const average =
-      related.length > 0
-        ? Math.round(
-            (related.reduce((total, assignment) => {
-              const indicator = indicatorData.find(
-                (item) => item.id === assignment.indicator_id,
-              );
-              return (
-                total + pct(assignment.realization ?? 0, indicator?.target ?? null)
-              );
-            }, 0) /
-              related.length) *
-              10,
-          ) / 10
-        : 0;
-    return { name: faculty.code ?? faculty.name.slice(0, 8), capaian: average };
-  });
-  const facultyAchievementData =
-    (facultyAchievements ?? []) as FacultyAchievement[];
+  const facultyAchievementData = (
+    (facultyAchievements ?? []) as DashboardFacultyAchievement[]
+  ).map(
+    (achievement) => ({
+      ...achievement,
+      assignment_count: Number(achievement.assignment_count),
+      average_capaian: Number(achievement.average_capaian),
+    }),
+  ) as DashboardFacultyAchievement[];
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
@@ -190,8 +245,93 @@ export default async function AdminDashboardPage() {
         href="/admin/pengumuman"
       />
 
-      <DashboardCharts data={facultyPerf} />
-      <FacultyAchievementRanking achievements={facultyAchievementData} />
+      <DashboardAchievementPanel
+        years={availableYears}
+        initialAchievements={facultyAchievementData}
+      />
+
+      <section id="fakultas-unit" className="flex flex-col gap-4">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#0B5B35]">
+            Organisasi
+          </p>
+          <h2 className="mt-1 text-xl font-bold tracking-tight text-[#17231D]">
+            Fakultas / Unit
+          </h2>
+          <p className="mt-2 text-sm text-[#64736A]">
+            Lihat indikator yang ditugaskan, target, realisasi, dan status capaian
+            setiap fakultas atau unit kerja.
+          </p>
+        </div>
+        {(dashboardFacultyError || dashboardAssignmentError) && (
+          <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            Gagal memuat data fakultas atau indikator:{" "}
+            {(dashboardFacultyError ?? dashboardAssignmentError)?.message}
+          </p>
+        )}
+        <FacultyIndicatorTable
+          faculties={facultyDirectory}
+          assignments={facultyIndicatorAssignments}
+        />
+      </section>
+
+      <DashboardPanel
+        title="Total realisasi per indikator"
+        description="Jumlah nilai yang sudah diisi dari seluruh fakultas / unit kerja"
+      >
+        {indicatorSummary.length === 0 ? (
+          <EmptyDashboardState>
+            Belum ada realisasi indikator yang diisi.
+          </EmptyDashboardState>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead className="text-left text-xs uppercase tracking-[0.08em] text-[#64736A]">
+                <tr>
+                  <th className="px-3 py-3 font-bold">Indikator</th>
+                  <th className="px-3 py-3 text-center font-bold">
+                    Fakultas mengisi
+                  </th>
+                  <th className="px-3 py-3 text-right font-bold">
+                    Total realisasi
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {indicatorSummary.map(
+                  ({ indicator, facultyIds, realizationByUnit }) => (
+                    <tr
+                      key={indicator.id}
+                      className="border-t border-[#E8EFEA]"
+                    >
+                      <td className="px-3 py-3">
+                        <span className="font-bold text-[#0B5B35]">
+                          {indicator.code}
+                        </span>
+                        <span className="text-[#44534B]">
+                          {" "}
+                          — {indicator.name}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-center text-[#44534B]">
+                        {facultyIds.size}
+                      </td>
+                      <td className="px-3 py-3 text-right font-semibold text-[#173B27]">
+                        {[...realizationByUnit.entries()]
+                          .map(
+                            ([unit, value]) =>
+                              `${new Intl.NumberFormat("id-ID").format(value)}${unit ? ` ${unit}` : ""}`,
+                          )
+                          .join(" + ")}
+                      </td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </DashboardPanel>
 
       <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
         <DashboardPanel

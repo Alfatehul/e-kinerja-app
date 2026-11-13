@@ -234,40 +234,62 @@ export default async function PengisianDetailPage({
         </form>
       )}
 
-      <form
-        action={handleLinkSave}
-        className="flex flex-col gap-3 rounded-2xl border border-[#DCE6DF] bg-white p-4 sm:p-5"
-      >
-        {returnTo && <input type="hidden" name="return_path" value={returnTo} />}
-        {modalId && <input type="hidden" name="modal_id" value={modalId} />}
+      <section className="flex flex-col gap-3 rounded-2xl border border-[#DCE6DF] bg-white p-4 sm:p-5">
         <div className="flex-1">
-          <label className="mb-1.5 block text-sm font-semibold text-[#334A3C]">
+          <h3 className="mb-1.5 text-sm font-semibold text-[#334A3C]">
             Tautan dokumen pendukung
-          </label>
-          <input
-            name="document_link"
-            type="url"
-            defaultValue={assignment.document_link ?? ""}
-            placeholder="https://drive.google.com/..."
-            className="form-input"
-          />
-          <p className="mt-1.5 text-xs text-[#849289]">
-            Tautan wajib diisi saat mengajukan verifikasi. Pilih Hapus tautan untuk menghapus dokumen pendukung.
-          </p>
+          </h3>
+          {assignment.document_link ? (
+            <a
+              href={assignment.document_link}
+              target="_blank"
+              rel="noreferrer"
+              className="break-all text-sm font-medium text-[#0B5B35] underline"
+            >
+              {assignment.document_link}
+            </a>
+          ) : (
+            <form action={handleLinkSave} className="flex flex-col gap-3">
+              {returnTo && (
+                <input type="hidden" name="return_path" value={returnTo} />
+              )}
+              {modalId && (
+                <input type="hidden" name="modal_id" value={modalId} />
+              )}
+              <input
+                name="document_link"
+                type="url"
+                placeholder="https://drive.google.com/..."
+                className="form-input"
+              />
+              <p className="text-xs text-[#849289]">
+                Tautan wajib diisi saat mengajukan verifikasi.
+              </p>
+              <SubmitButton
+                label="Simpan tautan"
+                loadingLabel="Menyimpan..."
+                className="self-start px-4 py-2.5"
+              />
+            </form>
+          )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <SubmitButton label="Simpan tautan" loadingLabel="Menyimpan..." className="px-4 py-2.5" />
-          {assignment.document_link && (
+        {assignment.document_link && (
+          <form action={handleLinkDelete}>
+            {returnTo && (
+              <input type="hidden" name="return_path" value={returnTo} />
+            )}
+            {modalId && (
+              <input type="hidden" name="modal_id" value={modalId} />
+            )}
             <SubmitButton
               label="Hapus tautan"
               loadingLabel="Menghapus..."
               variant="danger"
-              formAction={handleLinkDelete}
               className="px-4 py-2.5"
             />
-          )}
-        </div>
-      </form>
+          </form>
+        )}
+      </section>
 
       <div className="overflow-hidden rounded-2xl border border-[#DCE6DF] bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-[#DCE6DF] bg-[#F8FBF8] px-4 py-3">

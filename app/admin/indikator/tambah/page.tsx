@@ -50,6 +50,13 @@ export default async function TambahIndikatorPage() {
   async function createIndicator(formData: FormData) {
     "use server";
 
+    const period = String(formData.get("period") ?? "").trim();
+    if (!/\b\d{4}\b/.test(period)) {
+      throw new Error(
+        "Periode wajib diisi dan harus mencantumkan tahun, misalnya Tahunan 2027.",
+      );
+    }
+
     const supabase = await createClient();
 
     const selectedFaculties = formData.getAll("faculties") as string[];
@@ -80,7 +87,7 @@ export default async function TambahIndikatorPage() {
           ? Number(formData.get("target"))
           : null,
         unit: formData.get("unit") as string,
-        period: formData.get("period") as string,
+        period,
         quarter: formData.get("quarter") as string,
         deadline: formData.get("deadline") as string,
       })
@@ -210,13 +217,20 @@ export default async function TambahIndikatorPage() {
             <div>
               <label className="block text-sm font-medium text-[#374151] mb-1.5">
                 Periode
+                <span className="text-red-500 ml-1">*</span>
               </label>
 
               <input
                 name="period"
+                required
+                pattern=".*[0-9]{4}.*"
+                title="Periode harus mencantumkan tahun, misalnya Tahunan 2027."
                 className="w-full border border-[#D1D5DB] rounded-lg px-3 py-2.5 text-sm text-[#1F2937] outline-none transition focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/10"
-                placeholder="Contoh: Tahunan 2026"
+                placeholder="2026"
               />
+              <p className="mt-1 text-xs text-[#64736A]">
+                Tahun baru akan otomatis tersedia sebagai card periode.
+              </p>
             </div>
 
             <div>

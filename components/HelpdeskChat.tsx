@@ -66,12 +66,16 @@ export default function HelpdeskChat({
 
     setSending(true);
     try {
-      await sendHelpdeskMessage(threadId, trimmedText, currentRole);
+      const result = await sendHelpdeskMessage(threadId, trimmedText, currentRole);
       setText("");
+      if (result.notificationError) {
+        alert(`Pesan berhasil dikirim, tetapi ${result.notificationError}`);
+      }
     } catch (error) {
       alert(error instanceof Error ? error.message : "Gagal mengirim pesan.");
+    } finally {
+      setSending(false);
     }
-    setSending(false);
   }
 
   const selfLabel = currentRole === "user" ? "Anda" : "Admin";

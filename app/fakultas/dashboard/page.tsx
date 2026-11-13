@@ -7,13 +7,14 @@ import {
   DashboardStatCard,
   EmptyDashboardState,
 } from "@/components/DashboardCard";
-import FacultyAchievementRanking, {
-  type FacultyAchievement,
-} from "@/components/FacultyAchievementRanking";
 import DashboardAnnouncements, {
   type DashboardAnnouncement,
 } from "@/components/DashboardAnnouncements";
+import DashboardAchievementPanel, {
+  type DashboardFacultyAchievement,
+} from "@/components/DashboardAchievementPanel";
 import { getAchievementColor } from "@/lib/achievement-colors";
+import { getIndicatorYear } from "@/lib/indicator-period";
 
 type Assignment = {
   id: string;
@@ -25,6 +26,8 @@ type Assignment = {
     target: number | null;
     unit: string | null;
     deadline: string | null;
+    period: string | null;
+    quarter: string | null;
   } | null;
 };
 
@@ -34,6 +37,18 @@ export default async function FakultasDashboardPage() {
   if (session.profile.role !== "admin_fakultas") redirect("/admin/dashboard");
 
   const supabase = await createClient();
+  const { data: indicatorPeriods, error: indicatorPeriodsError } =
+    await supabase.from("indicators").select("period, deadline");
+  if (indicatorPeriodsError) {
+    throw new Error(`Gagal memuat periode indikator: ${indicatorPeriodsError.message}`);
+  }
+  const availableYears = [
+    ...new Set(
+      (indicatorPeriods ?? [])
+        .map((indicator) => getIndicatorYear(indicator.period, indicator.deadline))
+        .filter((indicatorYear): indicatorYear is string => Boolean(indicatorYear)),
+    ),
+  ].sort((a, b) => b.localeCompare(a));
   const [
     { data: assignments },
     { data: proposals },
@@ -43,7 +58,7 @@ export default async function FakultasDashboardPage() {
   ] = await Promise.all([
     supabase
       .from("indicator_assignments")
-      .select("id, realization, status, indicators(code, name, target, unit, deadline)")
+      .select("id, realization, status, indicators(code, name, target, unit, deadline, period, quarter)")
       .eq("faculty_id", session!.profile.faculty_id),
     supabase
       .from("budget_proposals")
@@ -56,12 +71,14 @@ export default async function FakultasDashboardPage() {
       .eq("faculty_id", session!.profile.faculty_id)
       .order("created_at", { ascending: false }),
     supabase.from("announcements").select("id, title, body, publish_date, pinned").order("pinned", { ascending: false }).order("publish_date", { ascending: false }).limit(4),
-    supabase.rpc("get_faculty_achievement_summary"),
+    supabase.rpc("get_faculty_achievement_summary_filtered", {
+      p_year: null,
+      p_quarter: null,
+    }),
   ]);
   if (achievementsError) {
     throw new Error(`Gagal memuat ringkasan capaian fakultas: ${achievementsError.message}`);
   }
-
   const assignmentData = (assignments ?? []).map((assignment) => ({
     ...assignment,
     indicators: Array.isArray(assignment.indicators)
@@ -104,7 +121,13 @@ export default async function FakultasDashboardPage() {
     .sort((a, b) => a.days - b.days)
     .slice(0, 5);
   const completed = assignmentData.filter((assignment) => ["Selesai", "Diverifikasi"].includes(assignment.status)).length;
-  const facultyAchievements = (achievements ?? []) as FacultyAchievement[];
+  const facultyAchievements = (
+    (achievements ?? []) as DashboardFacultyAchievement[]
+  ).map((achievement) => ({
+    ...achievement,
+    assignment_count: Number(achievement.assignment_count),
+    average_capaian: Number(achievement.average_capaian),
+  }));
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
@@ -127,7 +150,10 @@ export default async function FakultasDashboardPage() {
         href="/fakultas/pengumuman"
       />
 
-      <FacultyAchievementRanking achievements={facultyAchievements} />
+      <DashboardAchievementPanel
+        years={availableYears}
+        initialAchievements={facultyAchievements}
+      />
 
       <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
         <DashboardPanel title="Progres indikator" description="Ringkasan status indikator unit Anda" href="/fakultas/indikator">

@@ -92,7 +92,7 @@ textarea:focus {
 }
 
 .form-modal-content > :first-child > :first-child:has(h1, h2),
-.form-modal-content > :first-child:has(> h1, > h2),
+.form-modal-content > :first-child:not(form):has(> h1, > h2),
 .form-modal-content > form > :first-child:has(h1, h2) {
   display: none;
 }

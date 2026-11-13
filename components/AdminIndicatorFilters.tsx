@@ -6,9 +6,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 export default function AdminIndicatorFilters({
   quarter,
   faculty,
+  year,
 }: {
   quarter: string;
   faculty: string;
+  year: string;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -30,6 +32,7 @@ export default function AdminIndicatorFilters({
     const params = new URLSearchParams(searchParams.toString());
     params.set("quarter", quarter);
     params.set("faculty", faculty);
+    params.set("year", year);
     params.delete("category");
     params.delete("status");
     if (nextQuery.trim()) params.set("q", nextQuery);

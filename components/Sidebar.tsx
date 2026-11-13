@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import {
   BanknotesIcon,
-  BuildingOffice2Icon,
   ChartBarIcon,
   ClipboardDocumentCheckIcon,
   DocumentChartBarIcon,
@@ -26,7 +25,6 @@ const heroIcons = {
   "Daftar Indikator": ChartBarIcon,
   "Monitoring & Verifikasi": ClipboardDocumentCheckIcon,
   "Pengisian Indikator": ClipboardDocumentCheckIcon,
-  "Fakultas / Unit": BuildingOffice2Icon,
   Pengumuman: MegaphoneIcon,
   Memo: EnvelopeOpenIcon,
   Helpdesk: ChatBubbleLeftRightIcon,
@@ -93,21 +91,6 @@ const navBiro = [
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <path d="M3 3v18h18" />
         <path d="M7 16l4-5 3 3 5-7" />
-      </svg>
-    ),
-  },
-  {
-    section: "Kinerja",
-    href: "/admin/fakultas-unit",
-    label: "Fakultas / Unit",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <path d="M3 21h18" />
-        <path d="M5 21V7l7-4 7 4v14" />
-        <path d="M9 21v-5h6v5" />
-        <path d="M8 9h1" />
-        <path d="M12 9h1" />
-        <path d="M16 9h1" />
       </svg>
     ),
   },

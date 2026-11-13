@@ -8,17 +8,19 @@ import AdminIndicatorFilters from "@/components/AdminIndicatorFilters";
 import QuarterCardLink from "@/components/QuarterCardLink";
 import TambahIndikatorPage from "./tambah/page";
 import EditIndikatorPage from "./[id]/edit/page";
+import { getIndicatorYear } from "@/lib/indicator-period";
 
 export default async function IndikatorListPage({
   searchParams,
 }: {
   searchParams: Promise<{
     q?: string;
+    year?: string;
     quarter?: string;
     faculty?: string;
   }>;
 }) {
-  const { q, quarter, faculty } = await searchParams;
+  const { q, year, quarter, faculty } = await searchParams;
   const supabase = await createClient();
   const indicatorsQuery = supabase
     .from("indicators")
@@ -34,7 +36,27 @@ export default async function IndikatorListPage({
     { data: indicators, error },
     { data: faculties, error: facultiesError },
   ] = await Promise.all([indicatorsQuery, facultiesQuery]);
-  const quarterIndicators = (indicators ?? []).filter(
+  const indicatorYears = new Map<string, number>();
+  for (const indicator of indicators ?? []) {
+    const indicatorYear = getIndicatorYear(
+      indicator.period,
+      indicator.deadline,
+    );
+    if (indicatorYear) {
+      indicatorYears.set(
+        indicatorYear,
+        (indicatorYears.get(indicatorYear) ?? 0) + 1,
+      );
+    }
+  }
+  const availableYears = [...indicatorYears.keys()].sort((a, b) =>
+    b.localeCompare(a),
+  );
+  const selectedYear = year && indicatorYears.has(year) ? year : "";
+  const yearIndicators = (indicators ?? []).filter((indicator) => {
+    return getIndicatorYear(indicator.period, indicator.deadline) === selectedYear;
+  });
+  const quarterIndicators = yearIndicators.filter(
     (indicator) => quarter && indicator.quarter === quarter,
   );
   const assignmentResult = quarterIndicators.length
@@ -66,6 +88,7 @@ export default async function IndikatorListPage({
         {quarter && (
           <Link
             href={`/admin/indikator?${new URLSearchParams({
+              ...(selectedYear ? { year: selectedYear } : {}),
               ...(faculty && quarter ? { quarter } : {}),
               ...(q ? { q } : {}),
             }).toString()}`}
@@ -77,6 +100,15 @@ export default async function IndikatorListPage({
               : "Kembali ke pilih triwulan"}
           </Link>
         )}
+        {selectedYear && !quarter && (
+          <Link
+            href={`/admin/indikator${q ? `?${new URLSearchParams({ q }).toString()}` : ""}`}
+            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+          >
+            <span aria-hidden="true">←</span>
+            Kembali ke pilih tahun
+          </Link>
+        )}
         <div className="ml-auto">
           <IndicatorCreateModal>
             <TambahIndikatorPage />
@@ -84,11 +116,75 @@ export default async function IndikatorListPage({
         </div>
       </div>
 
-      {!quarter && (
+      {!selectedYear && (
         <section className="flex flex-col gap-3">
           <div>
             <h2 className="text-sm font-bold text-[#334A3C]">
               Periode pelaporan
+            </h2>
+            <p className="mt-1 text-xs text-[#849289]">
+              Pilih tahun berdasarkan data periode indikator
+            </p>
+          </div>
+          <div className="grid min-h-[280px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {availableYears.map((item, index) => {
+              const colors = [
+                "bg-[#EEF5F0] text-[#527160]",
+                "bg-[#F5F2E9] text-[#806F43]",
+                "bg-[#EEF2F5] text-[#557083]",
+              ];
+              const params = new URLSearchParams();
+              if (q) params.set("q", q);
+              params.set("year", item);
+              return (
+                <QuarterCardLink
+                  key={item}
+                  href={`/admin/indikator?${params.toString()}`}
+                  className="flex min-h-48 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition hover:-translate-y-0.5 hover:border-[#9AB7A3] hover:shadow-lg sm:p-7"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-lg font-bold text-[#334A3C] sm:text-2xl">
+                        Tahun {item}
+                      </p>
+                      <p className="mt-1 text-xs text-[#849289] sm:text-sm">
+                        Periode indikator
+                      </p>
+                    </div>
+                    <div
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-bold sm:h-14 sm:w-14 sm:text-lg ${colors[index % colors.length]}`}
+                    >
+                      {item.slice(-2)}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-3xl font-bold text-[#17231D] sm:text-4xl">
+                      {indicatorYears.get(item)}
+                    </p>
+                    <p className="mt-1 text-xs text-[#849289] sm:text-sm">
+                      indikator
+                    </p>
+                    <p className="mt-4 text-xs font-semibold text-[#0B5B35] sm:text-sm">
+                      Pilih tahun <span aria-hidden="true">→</span>
+                    </p>
+                  </div>
+                </QuarterCardLink>
+              );
+            })}
+            {availableYears.length === 0 && !error && (
+              <p className="col-span-full rounded-2xl border border-dashed border-[#DCE6DF] bg-white px-5 py-12 text-center text-sm text-[#64736A]">
+                Belum ada indikator dengan data periode tahun.
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {selectedYear && !quarter && (
+        <section className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-[#334A3C]">
+              Periode pelaporan · Tahun {selectedYear}
             </h2>
             <p className="mt-1 text-xs text-[#849289]">
               Pilih triwulan berdasarkan deadline indikator
@@ -121,12 +217,13 @@ export default async function IndikatorListPage({
                 color: "bg-[#F5EEEE] text-[#86615D]",
               },
             ].map((item) => {
-              const count = (indicators ?? []).filter(
+              const count = yearIndicators.filter(
                 (indicator) => indicator.quarter === item.value,
               ).length;
               const params = new URLSearchParams();
               if (q) params.set("q", q);
               if (faculty) params.set("faculty", faculty);
+              params.set("year", selectedYear);
               params.set("quarter", item.value);
               return (
                 <QuarterCardLink
@@ -167,7 +264,7 @@ export default async function IndikatorListPage({
         </section>
       )}
 
-      {quarter && (
+      {selectedYear && quarter && (
         <>
           {!faculty ? (
             <section className="flex flex-col gap-3">
@@ -176,7 +273,8 @@ export default async function IndikatorListPage({
                   Pilih fakultas / unit
                 </h2>
                 <p className="mt-1 text-xs text-[#849289]">
-                  Pilih organisasi untuk melihat indikator Triwulan {quarter}.
+                  Pilih organisasi untuk melihat indikator Tahun {selectedYear},
+                  Triwulan {quarter}.
                 </p>
               </div>
               {(facultiesError || assignmentResult.error) && (
@@ -188,6 +286,7 @@ export default async function IndikatorListPage({
               <div className="grid min-h-[560px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {(faculties ?? []).map((item) => {
                   const params = new URLSearchParams({
+                    year: selectedYear,
                     quarter,
                     faculty: item.id,
                   });
@@ -256,8 +355,8 @@ export default async function IndikatorListPage({
                   <div>
                     <h2 className="text-sm font-bold text-[#334A3C]">
                       Daftar indikator{" "}
-                      {selectedFaculty?.name ?? "fakultas / unit"} · Triwulan{" "}
-                      {quarter}
+                      {selectedFaculty?.name ?? "fakultas / unit"} · Tahun{" "}
+                      {selectedYear} · Triwulan {quarter}
                     </h2>
                     <p className="mt-1 text-xs text-[#849289]">
                       {filteredIndicators.length} indikator terdaftar
@@ -267,6 +366,7 @@ export default async function IndikatorListPage({
                 <AdminIndicatorFilters
                   quarter={quarter}
                   faculty={faculty}
+                  year={selectedYear}
                 />
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[780px] table-fixed text-sm">

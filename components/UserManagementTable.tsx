@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { updateUserPassword, updateUserProfile } from "@/app/admin/users/actions";
+import {
+  createFacultyUnit,
+  updateUserPassword,
+  updateUserProfile,
+} from "@/app/admin/users/actions";
 import SubmitButton from "@/components/SubmitButton";
 import FormModal from "@/components/FormModal";
 
@@ -39,7 +43,102 @@ export default function UserManagementTable({
   }, [query, roleFilter, users]);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#DCE6DF] bg-white shadow-sm">
+    <>
+      <div className="flex justify-end">
+        <FormModal
+          label="Tambah unit"
+          title="Tambah fakultas / unit"
+          showTitle
+          dialogClassName="max-w-xl"
+        >
+          <form
+            action={createFacultyUnit}
+            className="mx-auto flex max-w-lg flex-col gap-4 rounded-2xl border border-[#DCE6DF] bg-white p-5 shadow-sm sm:p-6"
+          >
+            <p className="text-sm text-[#64736A]">
+              Unit akan langsung aktif dan memiliki akun Admin Fakultas yang
+              terhubung ke unit tersebut.
+            </p>
+            <label className="block text-sm font-semibold text-[#334A3C]">
+              Nama fakultas / unit
+              <input
+                required
+                maxLength={150}
+                name="name"
+                className="form-input mt-1"
+                placeholder="Contoh: Fakultas Sains dan Teknologi"
+              />
+            </label>
+            <label className="block text-sm font-semibold text-[#334A3C]">
+              Kode fakultas / unit
+              <input
+                required
+                maxLength={50}
+                name="code"
+                className="form-input mt-1"
+                placeholder="Contoh: FST"
+              />
+            </label>
+            <div className="border-t border-[#E8EFEA] pt-4">
+              <h3 className="font-semibold text-[#17231D]">Akun Admin Fakultas</h3>
+              <div className="mt-3 flex flex-col gap-4">
+                <label className="block text-sm font-semibold text-[#334A3C]">
+                  Nama admin
+                  <input
+                    required
+                    maxLength={150}
+                    name="admin_name"
+                    className="form-input mt-1"
+                    autoComplete="name"
+                  />
+                </label>
+                <label className="block text-sm font-semibold text-[#334A3C]">
+                  Email login
+                  <input
+                    required
+                    type="email"
+                    name="email"
+                    className="form-input mt-1"
+                    autoComplete="email"
+                  />
+                </label>
+                <label className="block text-sm font-semibold text-[#334A3C]">
+                  Password awal
+                  <input
+                    required
+                    minLength={8}
+                    type="password"
+                    name="password"
+                    className="form-input mt-1"
+                    autoComplete="new-password"
+                  />
+                </label>
+                <label className="block text-sm font-semibold text-[#334A3C]">
+                  Konfirmasi password
+                  <input
+                    required
+                    minLength={8}
+                    type="password"
+                    name="password_confirmation"
+                    className="form-input mt-1"
+                    autoComplete="new-password"
+                  />
+                </label>
+                <p className="text-xs font-normal text-[#849289]">
+                  Password awal minimal 8 karakter. Sampaikan kredensial awal
+                  kepada admin unit secara aman.
+                </p>
+              </div>
+            </div>
+            <SubmitButton
+              label="Simpan unit"
+              loadingLabel="Menyimpan..."
+              className="self-start px-4 py-2.5"
+            />
+          </form>
+        </FormModal>
+      </div>
+      <div className="overflow-hidden rounded-2xl border border-[#DCE6DF] bg-white shadow-sm">
       <div className="flex flex-col gap-3 border-b border-[#E1DDCF] bg-[#F6F4EF] p-4 md:flex-row">
         <input
           value={query}
@@ -149,6 +248,7 @@ export default function UserManagementTable({
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
