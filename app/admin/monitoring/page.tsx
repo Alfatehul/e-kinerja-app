@@ -154,10 +154,7 @@ export default async function MonitoringPage({
             }) => (
               <tr key={a.id} className="border-t border-[#E8EFEA] transition-colors hover:bg-[#FAFCFA]">
                 <td className="px-5 py-4">
-                  <span className="font-bold text-[#0B5B35]">
-                    {a.indicators.code}
-                  </span>{" "}
-                  <span className="text-[#334A3C]">— {a.indicators.name}</span>
+                  <span className="font-semibold text-[#334A3C]">{a.indicators.name}</span>
                 </td>
                 <td className="px-5 py-4 text-[#334A3C]">{a.faculties.name}</td>
                 <td className="px-5 py-4 font-medium text-[#334A3C]">

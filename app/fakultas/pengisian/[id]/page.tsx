@@ -131,9 +131,6 @@ export default async function PengisianDetailPage({
     <div className="mx-auto flex w-full max-w-full flex-col gap-4 pb-2">
       <div className="pr-12">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg bg-[#EAF3ED] px-2.5 py-1 text-xs font-bold text-[#0B5B35]">
-            {assignment.indicators.code}
-          </span>
           {assignment.indicators.quarter && (
             <span className="rounded-lg bg-[#EEF2F5] px-2.5 py-1 text-xs font-semibold text-[#557083]">
               Triwulan {assignment.indicators.quarter}

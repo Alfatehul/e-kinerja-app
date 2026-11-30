@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { jsPDF } from "jspdf";
-import * as XLSX from "xlsx";
+import * as XLSX from "xlsx-js-style";
 
 export type IndicatorReportRow = {
   name: string;
@@ -220,16 +220,44 @@ export default function IndicatorReport({
           : "-",
         `${formatNumber(row.realization)} ${row.unit}`,
         row.description || "-",
-        row.documentLink ? "Ada" : "-",
+        row.documentLink || "-",
       ]),
     ]);
+    const tableBorder = {
+      top: { style: "thin", color: { rgb: "DCE6DF" } },
+      bottom: { style: "thin", color: { rgb: "DCE6DF" } },
+      left: { style: "thin", color: { rgb: "DCE6DF" } },
+      right: { style: "thin", color: { rgb: "DCE6DF" } },
+    };
+    for (let row = 4; row <= filteredRows.length + 4; row += 1) {
+      for (let column = 0; column < 6; column += 1) {
+        const address = XLSX.utils.encode_cell({ r: row, c: column });
+        const cell = worksheet[address];
+        if (!cell) continue;
+        cell.s = {
+          border: tableBorder,
+          alignment:
+            row === 4
+              ? { horizontal: "center", vertical: "center", wrapText: true }
+              : { vertical: "top", wrapText: true },
+          ...(row === 4
+            ? {
+                fill: { fgColor: { rgb: "0B5B35" } },
+                font: { bold: true, color: { rgb: "FFFFFF" } },
+              }
+            : row % 2 === 1
+              ? { fill: { fgColor: { rgb: "F8FBF8" } } }
+              : {}),
+        };
+      }
+    }
     worksheet["!cols"] = [
       { wch: 6 },
       { wch: 32 },
-      { wch: 48 },
+      { wch: 16 },
       { wch: 18 },
-      { wch: 20 },
-      { wch: 18 },
+      { wch: 34 },
+      { wch: 42 },
     ];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Laporan Indikator");

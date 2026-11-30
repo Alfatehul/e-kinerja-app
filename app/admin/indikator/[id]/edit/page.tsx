@@ -195,17 +195,6 @@ export default async function EditIndikatorPage({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Kode Indikator
-              </label>
-
-              <input
-                defaultValue={indicator.code}
-                readOnly
-                className="w-full h-10 px-3 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-500 outline-none"
-              />
-            </div>
 
             {/* NAMA */}
             <div>

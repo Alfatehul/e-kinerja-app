@@ -38,7 +38,6 @@ export default async function FakultasIndikatorPage({
       const search = q?.toLowerCase().trim();
       const matchesSearch =
         !search ||
-        assignment.indicators.code.toLowerCase().includes(search) ||
         assignment.indicators.name.toLowerCase().includes(search);
       const matchesStatus = !status || assignment.status === status;
       const matchesQuarter = !quarter || assignment.indicators.quarter === quarter;
@@ -127,7 +126,7 @@ export default async function FakultasIndikatorPage({
             id="q"
             name="q"
             defaultValue={q ?? ""}
-            placeholder="Cari kode atau nama indikator..."
+            placeholder="Cari nama indikator..."
             className="form-input"
           />
         </div>
@@ -172,7 +171,6 @@ export default async function FakultasIndikatorPage({
             <thead className="bg-[#F3F8F4] text-left text-xs uppercase tracking-[0.08em] text-[#64736A]">
               <tr>
                 <th className="w-16 px-5 py-4 text-center font-bold">No.</th>
-                <th className="px-5 py-4 font-bold">Kode</th>
                 <th className="px-5 py-4 font-bold">Indikator</th>
                 <th className="px-5 py-4 font-bold">Target</th>
                 <th className="px-5 py-4 font-bold">Realisasi</th>
@@ -190,7 +188,6 @@ export default async function FakultasIndikatorPage({
                 return (
                   <tr key={assignment.id} className="border-t border-[#E8EFEA] transition-colors hover:bg-[#FAFCFA]">
                     <td className="px-5 py-4 text-center text-[#849289]">{index + 1}</td>
-                    <td className="px-5 py-4 font-bold text-[#0B5B35]">{assignment.indicators.code}</td>
                     <td className="max-w-xs px-5 py-4 font-semibold text-[#334A3C]">{assignment.indicators.name}</td>
                     <td className="px-5 py-4 text-[#52645A]">{target} {assignment.indicators.unit}</td>
                     <td className="px-5 py-4 text-[#52645A]">{assignment.realization} {assignment.realization_unit ?? assignment.indicators.unit ?? ""}</td>
@@ -202,7 +199,7 @@ export default async function FakultasIndikatorPage({
               })}
               {filteredAssignments?.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-5 py-12 text-center text-[#64736A]">
+                  <td colSpan={7} className="px-5 py-12 text-center text-[#64736A]">
                     Tidak ada indikator yang sesuai dengan filter.
                   </td>
                 </tr>

@@ -64,7 +64,7 @@ export default function AdminIndicatorFilters({
             setQuery(nextQuery);
             updateFilters(nextQuery);
           }}
-          placeholder="Cari kode atau nama indikator..."
+          placeholder="Cari nama indikator..."
           className="form-input"
         />
       </div>

@@ -383,7 +383,6 @@ export default async function IndikatorListPage({
                         <th className="px-3 py-3 text-center font-bold">
                           No.
                         </th>
-                        <th className="px-3 py-3 font-bold">Kode</th>
                         <th className="px-3 py-3 font-bold">Nama indikator</th>
                         <th className="px-3 py-3 font-bold">Target</th>
                         <th className="px-3 py-3 font-bold">Deadline</th>
@@ -398,9 +397,6 @@ export default async function IndikatorListPage({
                         >
                           <td className="px-3 py-3 text-center text-[#849289]">
                             {index + 1}
-                          </td>
-                          <td className="px-3 py-3 font-bold text-[#0B5B35]">
-                            {ind.code}
                           </td>
                           <td className="break-words px-3 py-3 font-semibold text-[#334A3C]">
                             {ind.name}

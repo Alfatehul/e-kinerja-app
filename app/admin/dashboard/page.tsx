@@ -153,7 +153,6 @@ export default async function AdminDashboardPage() {
           quarter,
           items: items.map(({ indicator, facultyIds, realizationByUnit }) => ({
             id: indicator.id,
-            code: indicator.code,
             name: indicator.name,
             facultyCount: facultyIds.size,
             realizationByUnit: [...realizationByUnit.entries()],
@@ -355,8 +354,7 @@ export default async function AdminDashboardPage() {
                   className="flex items-start justify-between gap-3 border-b border-[#EDF2EE] pb-3 last:border-0 last:pb-0"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-[#0B5B35]">{indicator.code}</p>
-                    <p className="truncate text-sm text-[#44534B]">
+                    <p className="truncate text-sm font-bold text-[#44534B]">
                       {indicator.name}
                     </p>
                   </div>

@@ -87,7 +87,6 @@ export default function FacultyIndicatorTable({
     const indicator = assignment.indicators;
     return (
       !query ||
-      indicator?.code.toLowerCase().includes(query) ||
       indicator?.name.toLowerCase().includes(query) ||
       indicator?.category?.toLowerCase().includes(query)
     );
@@ -226,7 +225,6 @@ export default function FacultyIndicatorTable({
                         {index + 1}
                       </td>
                       <td className="max-w-[280px] px-4 py-4 align-top">
-                        <p className="font-bold text-[#527160]">{indicator?.code ?? "-"}</p>
                         <p className="mt-1 font-semibold leading-5 text-[#34463B]">
                           {indicator?.name ?? "Indikator tidak ditemukan"}
                         </p>

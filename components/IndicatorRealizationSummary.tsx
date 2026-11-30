@@ -7,7 +7,6 @@ export type IndicatorRealizationGroup = {
   quarter: string | null;
   items: {
     id: string;
-    code: string;
     name: string;
     facultyCount: number;
     realizationByUnit: [string, number][];
@@ -83,12 +82,8 @@ export default function IndicatorRealizationSummary({
                         className="border-t border-[#E8EFEA]"
                       >
                         <td className="px-3 py-3">
-                          <span className="font-bold text-[#0B5B35]">
-                            {item.code}
-                          </span>
-                          <span className="text-[#44534B]">
-                            {" "}
-                            — {item.name}
+                          <span className="font-semibold text-[#44534B]">
+                            {item.name}
                           </span>
                         </td>
                         <td className="px-3 py-3 text-center text-[#44534B]">

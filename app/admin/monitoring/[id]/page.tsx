@@ -75,7 +75,6 @@ export default async function MonitoringDetailPage({
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#527160] shadow-sm">{indicator?.code ?? "INDIKATOR"}</span>
                 {indicator?.quarter && <span className="rounded-full bg-[#EEF2F5] px-3 py-1 text-xs font-bold text-[#557083]">Triwulan {indicator.quarter}</span>}
               </div>
               <h1 className="mt-4 max-w-3xl text-2xl font-bold leading-tight tracking-tight text-[#26372D] sm:text-3xl">

@@ -62,7 +62,7 @@ export default function PengisianFilters({
             setQuery(nextQuery);
             updateFilters(nextQuery, status);
           }}
-          placeholder="Cari kode atau nama indikator..."
+          placeholder="Cari nama indikator..."
           className="form-input"
         />
       </div>

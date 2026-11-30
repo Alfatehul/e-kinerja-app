@@ -41,7 +41,6 @@ export default async function PengisianPage({
     const search = q?.toLowerCase().trim();
     const matchesSearch =
       !search ||
-      assignment.indicators?.code.toLowerCase().includes(search) ||
       assignment.indicators?.name.toLowerCase().includes(search);
     return (
       matchesSearch &&
