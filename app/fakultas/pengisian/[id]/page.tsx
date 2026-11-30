@@ -174,10 +174,11 @@ export default async function PengisianDetailPage({
         </div>
       )}
 
-      {editable && (
+      <section className="overflow-hidden rounded-2xl border border-[#DCE6DF] bg-white">
+        {editable && (
         <form
           action={handleAdd}
-          className="flex flex-col gap-4 rounded-2xl border border-[#DCE6DF] bg-white p-4 sm:p-5"
+          className="flex flex-col gap-4 p-4 sm:p-5"
         >
           <div className="border-b border-[#EDF2EE] pb-3">
             <h3 className="text-base font-bold text-[#17231D]">Tambah realisasi</h3>
@@ -210,7 +211,7 @@ export default async function PengisianDetailPage({
                     <option value={assignment.realization_unit}>
                       {assignment.realization_unit}
                     </option>
-                  )}
+                    )}
                 {realizationUnits.map((unit) => (
                   <option key={unit} value={unit}>
                     {unit}
@@ -233,6 +234,45 @@ export default async function PengisianDetailPage({
           <SubmitButton label="Tambah realisasi" loadingLabel="Menyimpan..." className="self-start px-4 py-2.5" />
         </form>
       )}
+
+        <div className={editable ? "border-t border-[#DCE6DF]" : ""}>
+        <div className="flex items-center justify-between border-b border-[#DCE6DF] bg-[#F8FBF8] px-4 py-3">
+          <h3 className="text-base font-bold text-[#17231D]">Riwayat realisasi</h3>
+          <span className="text-xs text-[#849289]">{logs?.length ?? 0} entri</span>
+          </div>
+        {logs?.length === 0 && (
+          <p className="px-4 py-5 text-center text-xs text-[#849289]">Belum ada riwayat realisasi.</p>
+        )}
+        {logs?.map((l) => (
+          <div
+            key={l.id}
+            className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EFEA] px-4 py-3 text-sm first:border-t-0"
+          >
+            <div>
+              <div className="text-sm font-bold text-[#0B5B35]">
+                +{l.amount} {assignment.realization_unit ?? assignment.indicators.unit ?? ""}
+              </div>
+              <div className="mt-0.5 text-xs text-[#849289]">{l.date}</div>
+            </div>
+            {editable && (
+              <div className="flex items-center gap-3">
+                <FormModal
+                  label="Edit"
+                  title="Edit entri realisasi"
+                  className="text-xs font-bold text-[#0B5B35] hover:underline"
+                >
+                  <EditLogPage
+                    params={Promise.resolve({ id, logId: l.id })}
+                    returnTo={returnTo}
+                  />
+                </FormModal>
+                <DeleteRealizationButton assignmentId={id} logId={l.id} />
+              </div>
+            )}
+          </div>
+        ))}
+        </div>
+      </section>
 
       <section className="flex flex-col gap-3 rounded-2xl border border-[#DCE6DF] bg-white p-4 sm:p-5">
         <div className="flex-1">
@@ -290,44 +330,6 @@ export default async function PengisianDetailPage({
           </form>
         )}
       </section>
-
-      <div className="overflow-hidden rounded-2xl border border-[#DCE6DF] bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-[#DCE6DF] bg-[#F8FBF8] px-4 py-3">
-          <h3 className="text-base font-bold text-[#17231D]">Riwayat realisasi</h3>
-          <span className="text-xs text-[#849289]">{logs?.length ?? 0} entri</span>
-        </div>
-        {logs?.length === 0 && (
-          <p className="px-4 py-5 text-center text-xs text-[#849289]">Belum ada riwayat realisasi.</p>
-        )}
-        {logs?.map((l) => (
-          <div
-            key={l.id}
-            className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EFEA] px-4 py-3 text-sm first:border-t-0"
-          >
-            <div>
-              <div className="text-sm font-bold text-[#0B5B35]">
-                +{l.amount} {assignment.realization_unit ?? assignment.indicators.unit ?? ""}
-              </div>
-              <div className="mt-0.5 text-xs text-[#849289]">{l.date}</div>
-            </div>
-            {editable && (
-              <div className="flex items-center gap-3">
-                <FormModal
-                  label="Edit"
-                  title="Edit entri realisasi"
-                  className="text-xs font-bold text-[#0B5B35] hover:underline"
-                >
-                  <EditLogPage
-                    params={Promise.resolve({ id, logId: l.id })}
-                    returnTo={returnTo}
-                  />
-                </FormModal>
-                <DeleteRealizationButton assignmentId={id} logId={l.id} />
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
 
       <div className="flex justify-end gap-3">
         {assignment.status === "Diajukan" && (

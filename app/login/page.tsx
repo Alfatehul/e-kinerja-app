@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -80,9 +81,19 @@ export default function LoginPage() {
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white" />
             </div>
             {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-            <button type="submit" disabled={loading}
-              className="w-full rounded-xl bg-[#0b5b35] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-[#073b25] disabled:cursor-not-allowed disabled:bg-slate-400">
-              {loading ? "Memproses..." : "Masuk ke dashboard"}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b5b35] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-[#073b25] disabled:cursor-not-allowed disabled:bg-slate-400"
+            >
+              {loading ? (
+                <>
+                  <LoadingSpinner size="sm" color="white" />
+                  <span>Memproses masuk...</span>
+                </>
+              ) : (
+                "Masuk ke dashboard"
+              )}
             </button>
           </form>
           <p className="mt-8 border-t border-slate-100 pt-5 text-center text-xs text-slate-400">E-Kinerja UIN Ar-Raniry Banda Aceh</p>

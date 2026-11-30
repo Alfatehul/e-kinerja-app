@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { sendHelpdeskMessage } from "@/app/fakultas/helpdesk/actions";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 export type HelpdeskMessage = {
   id: string;
@@ -116,8 +117,19 @@ export default function HelpdeskChat({
           className="form-input"
           disabled={sending}
         />
-        <button type="submit" disabled={sending || !text.trim()} className="rounded-xl bg-[#0B5B35] px-5 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
-          {sending ? "Mengirim..." : "Kirim"}
+        <button
+          type="submit"
+          disabled={sending || !text.trim()}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B5B35] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#073B25] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {sending ? (
+            <>
+              <LoadingSpinner size="xs" color="white" />
+              <span>Mengirim...</span>
+            </>
+          ) : (
+            "Kirim"
+          )}
         </button>
       </form>
     </div>

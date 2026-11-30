@@ -226,46 +226,78 @@ function ToastQueryWatcher({
 
     if (notice) {
       triggered = true;
-      if (notice === "created") {
-        showToast("Indikator baru berhasil disimpan ke sistem.", "success", {
-          title: "Berhasil Disimpan",
-        });
-      } else if (notice === "updated") {
-        showToast("Perubahan data indikator berhasil diperbarui.", "success", {
-          title: "Berhasil Diperbarui",
-        });
-      } else if (notice === "deleted") {
-        showToast("Data indikator berhasil dihapus dari sistem.", "success", {
-          title: "Berhasil Dihapus",
-        });
-      } else if (notice === "saved") {
-        showToast("Data berhasil disimpan.", "success", {
-          title: "Berhasil Disimpan",
-        });
-      } else if (notice === "submitted") {
-        showToast("Pengajuan berhasil dikirim.", "success", {
-          title: "Berhasil Diajukan",
-        });
-      } else if (notice === "approved") {
-        showToast("Data berhasil diverifikasi.", "success", {
-          title: "Berhasil Diverifikasi",
-        });
-      } else if (notice === "rejected") {
-        showToast("Pengajuan berhasil ditolak.", "success", {
-          title: "Status Diperbarui",
-        });
-      } else if (notice === "cancelled") {
-        showToast("Pengajuan berhasil dibatalkan.", "success", {
-          title: "Pengajuan Dibatalkan",
-        });
-      } else {
-        showToast(notice, "success");
+      let title = "Berhasil";
+      let type: ToastType = "success";
+      let message = notice;
+
+      const lower = notice.toLowerCase();
+      if (
+        notice === "created" ||
+        lower.includes("berhasil disimpan") ||
+        lower.includes("berhasil dibuat")
+      ) {
+        title = "Berhasil Disimpan";
+        message =
+          notice === "created"
+            ? "Data berhasil disimpan ke sistem."
+            : notice;
+      } else if (
+        notice === "updated" ||
+        lower.includes("berhasil diperbarui") ||
+        lower.includes("berhasil diubah")
+      ) {
+        title = "Berhasil Diperbarui";
+        message =
+          notice === "updated"
+            ? "Perubahan data berhasil disimpan."
+            : notice;
+      } else if (
+        notice === "deleted" ||
+        lower.includes("berhasil dihapus")
+      ) {
+        title = "Berhasil Dihapus";
+        message =
+          notice === "deleted"
+            ? "Data berhasil dihapus dari sistem."
+            : notice;
+      } else if (
+        notice === "submitted" ||
+        lower.includes("berhasil diajukan") ||
+        lower.includes("berhasil dikirim")
+      ) {
+        title = "Berhasil Diajukan";
+        message =
+          notice === "submitted" ? "Pengajuan berhasil dikirim." : notice;
+      } else if (
+        notice === "approved" ||
+        lower.includes("berhasil diverifikasi") ||
+        lower.includes("disetujui")
+      ) {
+        title = "Berhasil Diverifikasi";
+        message =
+          notice === "approved" ? "Data berhasil diverifikasi." : notice;
+      } else if (notice === "rejected" || lower.includes("ditolak")) {
+        title = "Pengajuan Ditolak";
+        message = notice === "rejected" ? "Pengajuan berhasil ditolak." : notice;
+      } else if (notice === "cancelled" || lower.includes("dibatalkan")) {
+        title = "Pengajuan Dibatalkan";
+        message =
+          notice === "cancelled" ? "Pengajuan berhasil dibatalkan." : notice;
+      } else if (lower.includes("diterbitkan")) {
+        title = "Berhasil Diterbitkan";
+      } else if (lower.includes("disematkan") || lower.includes("dilepas")) {
+        title = "Status Sematan Diperbarui";
+      } else if (lower.includes("gagal") || lower.includes("error")) {
+        title = "Terjadi Kesalahan";
+        type = "error";
       }
+
+      showToast(message, type, { title });
     }
 
     if (successParam) {
       triggered = true;
-      showToast(successParam, "success");
+      showToast(successParam, "success", { title: "Berhasil" });
     }
 
     if (errorParam) {
@@ -280,6 +312,9 @@ function ToastQueryWatcher({
       url.searchParams.delete("notice");
       url.searchParams.delete("error");
       url.searchParams.delete("success");
+      if (url.searchParams.get("modal") === "closed") {
+        url.searchParams.delete("modal");
+      }
       window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
     }
   }, [searchParams, pathname, showToast]);

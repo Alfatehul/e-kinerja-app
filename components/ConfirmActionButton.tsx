@@ -8,10 +8,14 @@ export default function ConfirmActionButton({
   onConfirm,
   message,
   className,
+  successMessage,
+  successTitle,
 }: {
   onConfirm: () => Promise<void>;
   message: string;
   className: string;
+  successMessage?: string;
+  successTitle?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -22,7 +26,9 @@ export default function ConfirmActionButton({
     try {
       await onConfirm();
       setOpen(false);
-      success("Data berhasil dihapus.");
+      success(successMessage ?? "Data berhasil dihapus.", {
+        title: successTitle ?? "Berhasil Dihapus",
+      });
     } catch (caughtError) {
       const digest =
         typeof caughtError === "object" &&
@@ -43,6 +49,7 @@ export default function ConfirmActionButton({
         caughtError instanceof Error
           ? caughtError.message
           : "Data gagal dihapus. Silakan coba lagi.",
+        { title: "Gagal Menghapus" }
       );
     } finally {
       setBusy(false);

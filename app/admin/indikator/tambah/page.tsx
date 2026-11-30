@@ -53,7 +53,7 @@ export default async function TambahIndikatorPage() {
     const period = String(formData.get("period") ?? "").trim();
     if (!/\b\d{4}\b/.test(period)) {
       throw new Error(
-        "Periode wajib diisi dan harus mencantumkan tahun, misalnya Tahunan 2027.",
+        "Periode wajib diisi dan harus mencantumkan tahun, misalnya 2026.",
       );
     }
 

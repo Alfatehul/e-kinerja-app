@@ -15,6 +15,9 @@ import FacultyIndicatorTable, {
 import DashboardAchievementPanel, {
   type DashboardFacultyAchievement,
 } from "@/components/DashboardAchievementPanel";
+import IndicatorRealizationSummary, {
+  type IndicatorRealizationGroup,
+} from "@/components/IndicatorRealizationSummary";
 import { getIndicatorYear } from "@/lib/indicator-period";
 
 type Indicator = {
@@ -136,6 +139,27 @@ export default async function AdminDashboardPage() {
   const indicatorSummary = indicatorData.flatMap((indicator) => {
     const total = indicatorTotals.get(indicator.id);
     return total ? [{ indicator, ...total }] : [];
+  });
+  const quarterSummary: IndicatorRealizationGroup[] = ["1", "2", "3", "4", null].flatMap((quarter) => {
+    const items = indicatorSummary
+      .filter(({ indicator }) => indicator.quarter === quarter)
+      .sort((a, b) =>
+        `${a.indicator.code} ${a.indicator.name}`.localeCompare(
+          `${b.indicator.code} ${b.indicator.name}`,
+        ),
+      );
+    return items.length
+      ? [{
+          quarter,
+          items: items.map(({ indicator, facultyIds, realizationByUnit }) => ({
+            id: indicator.id,
+            code: indicator.code,
+            name: indicator.name,
+            facultyCount: facultyIds.size,
+            realizationByUnit: [...realizationByUnit.entries()],
+          })),
+        }]
+      : [];
   });
   const pct = (realization: number, target: number | null) =>
     target == null
@@ -277,59 +301,14 @@ export default async function AdminDashboardPage() {
 
       <DashboardPanel
         title="Total realisasi per indikator"
-        description="Jumlah nilai yang sudah diisi dari seluruh fakultas / unit kerja"
+        description="Jumlah realisasi dipisahkan berdasarkan triwulan indikator"
       >
-        {indicatorSummary.length === 0 ? (
+        {quarterSummary.length === 0 ? (
           <EmptyDashboardState>
             Belum ada realisasi indikator yang diisi.
           </EmptyDashboardState>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead className="text-left text-xs uppercase tracking-[0.08em] text-[#64736A]">
-                <tr>
-                  <th className="px-3 py-3 font-bold">Indikator</th>
-                  <th className="px-3 py-3 text-center font-bold">
-                    Fakultas mengisi
-                  </th>
-                  <th className="px-3 py-3 text-right font-bold">
-                    Total realisasi
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {indicatorSummary.map(
-                  ({ indicator, facultyIds, realizationByUnit }) => (
-                    <tr
-                      key={indicator.id}
-                      className="border-t border-[#E8EFEA]"
-                    >
-                      <td className="px-3 py-3">
-                        <span className="font-bold text-[#0B5B35]">
-                          {indicator.code}
-                        </span>
-                        <span className="text-[#44534B]">
-                          {" "}
-                          — {indicator.name}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 text-center text-[#44534B]">
-                        {facultyIds.size}
-                      </td>
-                      <td className="px-3 py-3 text-right font-semibold text-[#173B27]">
-                        {[...realizationByUnit.entries()]
-                          .map(
-                            ([unit, value]) =>
-                              `${new Intl.NumberFormat("id-ID").format(value)}${unit ? ` ${unit}` : ""}`,
-                          )
-                          .join(" + ")}
-                      </td>
-                    </tr>
-                  ),
-                )}
-              </tbody>
-            </table>
-          </div>
+          <IndicatorRealizationSummary groups={quarterSummary} />
         )}
       </DashboardPanel>
 
