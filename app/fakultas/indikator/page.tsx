@@ -98,7 +98,7 @@ export default async function FakultasIndikatorPage({
               <QuarterCardLink
                 key={item.value}
                 href={`/fakultas/indikator?${hrefParams.toString()}`}
-                className={`rounded-2xl border border-[#DCE6DF] p-4 transition hover:-translate-y-0.5 hover:border-[#B9D7C1] hover:shadow-sm ${quarter === item.value ? "ring-2 ring-[#8FB49A] ring-offset-2" : "bg-white"}`}
+                className={`group rounded-2xl border-2 border-[#CBD8CE] p-4 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#0B5B35] hover:bg-[#F8FBF8] hover:shadow-[0_16px_30px_rgba(11,91,53,0.18)] hover:ring-2 hover:ring-[#0B5B35]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5B35] ${quarter === item.value ? "bg-[#F8FBF8] ring-2 ring-[#8FB49A] ring-offset-2" : "bg-white"}`}
               >
                 <div className={`mb-4 flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold ${item.color}`}>
                   Q{item.value}
@@ -107,6 +107,9 @@ export default async function FakultasIndikatorPage({
                 <p className="mt-1 text-[11px] text-[#849289]">{item.months}</p>
                 <p className="mt-3 text-2xl font-bold text-[#17231D]">{count}</p>
                 <p className="text-[11px] text-[#849289]">indikator</p>
+                <span className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#0B5B35] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-[#073B25] group-hover:shadow-md">
+                  Buka <span aria-hidden="true">→</span>
+                </span>
               </QuarterCardLink>
             );
           })}

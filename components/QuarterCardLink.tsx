@@ -2,24 +2,26 @@
 
 import Link, { useLinkStatus } from "next/link";
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import LoadingSpinner from "./LoadingSpinner";
 
 function PendingIndicator() {
   const { pending } = useLinkStatus();
 
-  if (!pending) return null;
+  if (!pending || typeof document === "undefined") return null;
 
-  return (
-    <span
+  return createPortal(
+    <div
       role="status"
       aria-live="polite"
-      className="absolute inset-0 z-10 flex items-center justify-center bg-white/90 text-sm font-semibold text-[#0B5B35]"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#17231D]/20 px-4 backdrop-blur-[2px]"
     >
-      <span className="inline-flex items-center gap-2">
+      <span className="inline-flex items-center gap-3 rounded-xl border border-[#DCE6DF] bg-white px-5 py-4 text-sm font-semibold text-[#0B5B35] shadow-xl">
         <LoadingSpinner size="sm" color="brand" />
         Memuat...
       </span>
-    </span>
+    </div>,
+    document.body,
   );
 }
 

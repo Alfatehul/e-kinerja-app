@@ -8,7 +8,7 @@ export type IndicatorReportRow = {
   name: string;
   description: string | null;
   facultyName: string;
-  period: string;
+  year: string | null;
   quarter: string | null;
   target: number | null;
   realization: number;
@@ -42,6 +42,7 @@ export default function IndicatorReport({
   canFilterFaculty,
   facultyName,
 }: IndicatorReportProps) {
+  const [year, setYear] = useState("all");
   const [quarter, setQuarter] = useState("all");
   const [faculty, setFaculty] = useState("all");
 
@@ -58,7 +59,19 @@ export default function IndicatorReport({
   };
   const selectedQuarter =
     quarter === "all" ? "Semua Triwulan" : quarterLabels[quarter] ?? quarter;
+  const selectedYear = year === "all" ? "Semua Tahun" : year;
 
+  const years = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          rows
+            .map((row) => row.year)
+            .filter((item): item is string => Boolean(item)),
+        ),
+      ).sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
   const quarters = useMemo(
     () =>
       Array.from(new Set(rows.map((row) => row.quarter).filter(Boolean))).sort(),
@@ -68,12 +81,13 @@ export default function IndicatorReport({
     () =>
       rows.filter(
         (row) =>
+          (year === "all" || row.year === year) &&
           (quarter === "all" || row.quarter === quarter) &&
           (!canFilterFaculty ||
             faculty === "all" ||
             row.facultyName === faculty),
       ),
-    [canFilterFaculty, faculty, quarter, rows],
+    [canFilterFaculty, faculty, quarter, rows, year],
   );
   const selectedFaculty = canFilterFaculty
     ? faculty === "all"
@@ -137,7 +151,7 @@ export default function IndicatorReport({
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.text(
-        `Fakultas / Unit: ${selectedFaculty}   |   Triwulan: ${selectedQuarter}${continued ? " (Lanjutan)" : ""}`,
+        `Fakultas / Unit: ${selectedFaculty}   |   Tahun: ${selectedYear}   |   Triwulan: ${selectedQuarter}${continued ? " (Lanjutan)" : ""}`,
         left,
         34,
       );
@@ -209,7 +223,7 @@ export default function IndicatorReport({
     const worksheet = XLSX.utils.aoa_to_sheet([
       ["FORMULIR CAPAIAN KINERJA"],
       [`Fakultas / Unit: ${selectedFaculty}`],
-      [`Triwulan: ${selectedQuarter}`],
+      [`Tahun: ${selectedYear}   |   Triwulan: ${selectedQuarter}`],
       [],
       ["No", "Indikator", "Target", "Realisasi", "Deskripsi", "Dokumen Pendukung"],
       ...filteredRows.map((row, index) => [
@@ -319,6 +333,21 @@ export default function IndicatorReport({
           </label>
         )}
         <label className="flex min-w-52 flex-1 flex-col gap-1 text-xs font-semibold text-[#44534B]">
+          Tahun
+          <select
+            className="form-input py-2"
+            value={year}
+            onChange={(event) => setYear(event.target.value)}
+          >
+            <option value="all">Semua Tahun</option>
+            {years.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex min-w-52 flex-1 flex-col gap-1 text-xs font-semibold text-[#44534B]">
           Triwulan
           <select
             className="form-input py-2"
@@ -347,7 +376,7 @@ export default function IndicatorReport({
             FORMULIR CAPAIAN KINERJA
           </h2>
           <p className="mt-2 text-sm text-[#64736A]">
-            {headingFaculty} · {selectedQuarter}
+            {headingFaculty} · {selectedYear} · {selectedQuarter}
           </p>
         </header>
         <div className="mt-6 overflow-x-auto">

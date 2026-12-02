@@ -50,7 +50,7 @@ export default async function IndikatorListPage({
     }
   }
   const availableYears = [...indicatorYears.keys()].sort((a, b) =>
-    b.localeCompare(a),
+    a.localeCompare(b),
   );
   const selectedYear = year && indicatorYears.has(year) ? year : "";
   const yearIndicators = (indicators ?? []).filter((indicator) => {
@@ -140,7 +140,7 @@ export default async function IndikatorListPage({
                 <QuarterCardLink
                   key={item}
                   href={`/admin/indikator?${params.toString()}`}
-                  className="flex min-h-48 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition hover:-translate-y-0.5 hover:border-[#9AB7A3] hover:shadow-lg sm:p-7"
+                  className="group flex min-h-48 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-[#0B5B35] hover:bg-[#F8FBF8] hover:shadow-[0_16px_30px_rgba(11,91,53,0.18)] hover:ring-2 hover:ring-[#0B5B35]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5B35] sm:p-7"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -164,9 +164,9 @@ export default async function IndikatorListPage({
                     <p className="mt-1 text-xs text-[#849289] sm:text-sm">
                       indikator
                     </p>
-                    <p className="mt-4 text-xs font-semibold text-[#0B5B35] sm:text-sm">
-                      Pilih tahun <span aria-hidden="true">→</span>
-                    </p>
+                    <span className="mt-4 inline-flex items-center gap-2 self-start rounded-lg bg-[#0B5B35] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-[#073B25] group-hover:shadow-md sm:text-sm">
+                      Buka <span aria-hidden="true">→</span>
+                    </span>
                   </div>
                 </QuarterCardLink>
               );
@@ -229,7 +229,7 @@ export default async function IndikatorListPage({
                 <QuarterCardLink
                   key={item.value}
                   href={`/admin/indikator?${params.toString()}`}
-                  className="flex min-h-0 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition hover:-translate-y-0.5 hover:border-[#9AB7A3] hover:shadow-lg sm:p-7"
+                  className="group flex min-h-0 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-[#0B5B35] hover:bg-[#F8FBF8] hover:shadow-[0_16px_30px_rgba(11,91,53,0.18)] hover:ring-2 hover:ring-[#0B5B35]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5B35] sm:p-7"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -253,9 +253,9 @@ export default async function IndikatorListPage({
                     <p className="mt-1 text-xs text-[#849289] sm:text-sm">
                       indikator
                     </p>
-                    <p className="mt-4 text-xs font-semibold text-[#0B5B35] sm:text-sm">
-                      Buka daftar <span aria-hidden="true">→</span>
-                    </p>
+                    <span className="mt-4 inline-flex items-center gap-2 self-start rounded-lg bg-[#0B5B35] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-[#073B25] group-hover:shadow-md sm:text-sm">
+                      Buka <span aria-hidden="true">→</span>
+                    </span>
                   </div>
                 </QuarterCardLink>
               );
@@ -296,7 +296,7 @@ export default async function IndikatorListPage({
                     <QuarterCardLink
                       key={item.id}
                       href={`/admin/indikator?${params.toString()}`}
-                      className="flex min-h-48 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition hover:-translate-y-0.5 hover:border-[#9AB7A3] hover:shadow-lg sm:p-7"
+                      className="group flex min-h-48 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-[#0B5B35] hover:bg-[#F8FBF8] hover:shadow-[0_16px_30px_rgba(11,91,53,0.18)] hover:ring-2 hover:ring-[#0B5B35]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5B35] sm:p-7"
                     >
                       <div className="flex items-start gap-4">
                         <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#EEF2F5] text-[#557083]">
@@ -322,8 +322,8 @@ export default async function IndikatorListPage({
                             indikator ditugaskan
                           </p>
                         </div>
-                        <span className="text-xs font-semibold text-[#0B5B35]">
-                          Buka daftar <span aria-hidden="true">→</span>
+                        <span className="inline-flex items-center gap-2 rounded-lg bg-[#0B5B35] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-[#073B25] group-hover:shadow-md">
+                          Buka <span aria-hidden="true">→</span>
                         </span>
                       </div>
                     </QuarterCardLink>

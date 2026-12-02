@@ -1,5 +1,6 @@
 const statusMeta: Record<string, string> = {
-  Draft: "bg-gray-100 text-gray-600",
+  "Belum Diisi": "bg-red-50 text-red-700",
+  Draft: "bg-green-50 text-green-700",
   Diajukan: "bg-blue-50 text-blue-700",
   Diverifikasi: "bg-amber-50 text-amber-700",
   Disetujui: "bg-green-50 text-green-700",

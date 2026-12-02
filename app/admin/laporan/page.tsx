@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import IndicatorReport, {
   type IndicatorReportRow,
 } from "@/components/IndicatorReport";
+import { getIndicatorYear } from "@/lib/indicator-period";
 
 type ReportAssignment = {
   realization: number | null;
@@ -17,6 +18,8 @@ type IndicatorData = {
   code: string;
   name: string;
   description: string | null;
+  period: string | null;
+  deadline: string | null;
   quarter: string | null;
   target: number | null;
   unit: string | null;
@@ -29,7 +32,7 @@ export default async function AdminReportPage() {
       supabase
         .from("indicator_assignments")
         .select(
-          "realization, realization_unit, document_link, faculties(id, name), indicators(code, name, description, quarter, target, unit)",
+          "realization, realization_unit, document_link, faculties(id, name), indicators(code, name, description, period, deadline, quarter, target, unit)",
         ),
       supabase.from("faculties").select("id, name").order("name"),
     ],
@@ -48,7 +51,8 @@ export default async function AdminReportPage() {
               name: indicator.name ?? "-",
               description: indicator.description ?? null,
               facultyName: faculty.name ?? "-",
-              period: "",
+              year:
+                getIndicatorYear(indicator.period, indicator.deadline) ?? null,
               quarter: indicator.quarter,
               target:
                 indicator.target == null ? null : Number(indicator.target),

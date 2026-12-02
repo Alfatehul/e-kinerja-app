@@ -5,6 +5,7 @@ import StatusBadge from "@/components/StatusBadge";
 import FormModal from "@/components/FormModal";
 import PengisianFilters from "@/components/PengisianFilters";
 import QuarterCardLink from "@/components/QuarterCardLink";
+import { getIndicatorYear } from "@/lib/indicator-period";
 import PengisianDetailPage from "./[id]/page";
 
 type Assignment = {
@@ -20,16 +21,23 @@ type Assignment = {
     target: number | null;
     unit: string | null;
     quarter: string | null;
+    period: string | null;
+    deadline: string | null;
   } | null;
 };
 
 export default async function PengisianPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; quarter?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    year?: string;
+    quarter?: string;
+  }>;
 }) {
   const session = await getCurrentProfile();
-  const { q, status, quarter } = await searchParams;
+  const { q, status, year, quarter } = await searchParams;
   const supabase = await createClient();
   const { data: assignments, error } = await supabase
     .from("indicator_assignments")
@@ -37,13 +45,36 @@ export default async function PengisianPage({
     .eq("faculty_id", session!.profile.faculty_id)
     .order("created_at", { ascending: true });
 
+  const yearCounts = new Map<string, number>();
+  for (const assignment of (assignments as Assignment[] | null) ?? []) {
+    const assignmentYear = getIndicatorYear(
+      assignment.indicators?.period ?? null,
+      assignment.indicators?.deadline ?? null,
+    );
+    if (assignmentYear) {
+      yearCounts.set(
+        assignmentYear,
+        (yearCounts.get(assignmentYear) ?? 0) + 1,
+      );
+    }
+  }
+  const availableYears = [...yearCounts.keys()].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  const selectedYear = year && yearCounts.has(year) ? year : "";
+
   const rows = (assignments as Assignment[] | null)?.filter((assignment) => {
     const search = q?.toLowerCase().trim();
     const matchesSearch =
       !search ||
       assignment.indicators?.name.toLowerCase().includes(search);
+    const assignmentYear = getIndicatorYear(
+      assignment.indicators?.period ?? null,
+      assignment.indicators?.deadline ?? null,
+    );
     return (
       matchesSearch &&
+      (!selectedYear || assignmentYear === selectedYear) &&
       (!status || assignment.status === status) &&
       (!quarter || assignment.indicators?.quarter === quarter)
     );
@@ -55,21 +86,98 @@ export default async function PengisianPage({
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        {quarter && (
+        {selectedYear && quarter && (
           <Link
-            href="/fakultas/pengisian"
+            href={`/fakultas/pengisian?${new URLSearchParams({
+              ...(q ? { q } : {}),
+              ...(status ? { status } : {}),
+              year: selectedYear,
+            }).toString()}`}
             className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
           >
             <span aria-hidden="true">←</span>
             Kembali ke pilih triwulan
           </Link>
         )}
+        {selectedYear && !quarter && (
+          <Link
+            href={`/fakultas/pengisian${q || status ? `?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}) }).toString()}` : ""}`}
+            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+          >
+            <span aria-hidden="true">←</span>
+            Kembali ke pilih tahun
+          </Link>
+        )}
       </div>
-      {!quarter && (
+      {!selectedYear && (
         <section className="flex flex-col gap-3">
           <div>
             <h2 className="text-sm font-bold text-[#334A3C]">
               Periode pelaporan
+            </h2>
+            <p className="mt-1 text-xs text-[#849289]">
+              Pilih tahun untuk melihat pilihan triwulan pengisian.
+            </p>
+          </div>
+          <div className="grid min-h-[280px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {availableYears.map((item, index) => {
+              const colors = [
+                "bg-[#EEF5F0] text-[#527160]",
+                "bg-[#F5F2E9] text-[#806F43]",
+                "bg-[#EEF2F5] text-[#557083]",
+              ];
+              const params = new URLSearchParams();
+              if (q) params.set("q", q);
+              if (status) params.set("status", status);
+              params.set("year", item);
+              return (
+                <QuarterCardLink
+                  key={item}
+                  href={`/fakultas/pengisian?${params.toString()}`}
+                  className="group flex min-h-48 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-[#0B5B35] hover:bg-[#F8FBF8] hover:shadow-[0_16px_30px_rgba(11,91,53,0.18)] hover:ring-2 hover:ring-[#0B5B35]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5B35] sm:p-7"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-lg font-bold text-[#334A3C] sm:text-2xl">
+                        Tahun {item}
+                      </p>
+                      <p className="mt-1 text-xs text-[#849289] sm:text-sm">
+                        Periode indikator
+                      </p>
+                    </div>
+                    <div
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-bold sm:h-14 sm:w-14 sm:text-lg ${colors[index % colors.length]}`}
+                    >
+                      {item.slice(-2)}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-3xl font-bold text-[#17231D] sm:text-4xl">
+                      {yearCounts.get(item)}
+                    </p>
+                    <p className="mt-1 text-xs text-[#849289] sm:text-sm">
+                      indikator
+                    </p>
+                    <span className="mt-4 inline-flex items-center gap-2 self-start rounded-lg bg-[#0B5B35] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-[#073B25] group-hover:shadow-md sm:text-sm">
+                      Buka <span aria-hidden="true">→</span>
+                    </span>
+                  </div>
+                </QuarterCardLink>
+              );
+            })}
+            {availableYears.length === 0 && (
+              <p className="col-span-full rounded-2xl border border-dashed border-[#DCE6DF] bg-white px-5 py-12 text-center text-sm text-[#64736A]">
+                Belum ada indikator dengan data periode tahun.
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+      {selectedYear && !quarter && (
+        <section className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-[#334A3C]">
+              Periode pelaporan · Tahun {selectedYear}
             </h2>
             <p className="mt-1 text-xs text-[#849289]">
               Pilih salah satu triwulan untuk membuka daftar pengisian.
@@ -102,18 +210,24 @@ export default async function PengisianPage({
                 color: "bg-[#F5EEEE] text-[#86615D]",
               },
             ].map((item) => {
-              const count = (assignments ?? []).filter(
-                (assignment) => assignment.indicators?.quarter === item.value,
+              const count = ((assignments as Assignment[] | null) ?? []).filter(
+                (assignment) =>
+                  assignment.indicators?.quarter === item.value &&
+                  getIndicatorYear(
+                    assignment.indicators?.period ?? null,
+                    assignment.indicators?.deadline ?? null,
+                  ) === selectedYear,
               ).length;
               const params = new URLSearchParams();
               if (q) params.set("q", q);
               if (status) params.set("status", status);
+              params.set("year", selectedYear);
               params.set("quarter", item.value);
               return (
                 <QuarterCardLink
                   key={item.value}
                   href={`/fakultas/pengisian?${params.toString()}`}
-                  className="flex min-h-0 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition hover:-translate-y-0.5 hover:border-[#9AB7A3] hover:shadow-lg sm:p-7"
+                  className="group flex min-h-0 flex-col justify-between border-2 border-[#CBD8CE] bg-white p-5 shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-[#0B5B35] hover:bg-[#F8FBF8] hover:shadow-[0_16px_30px_rgba(11,91,53,0.18)] hover:ring-2 hover:ring-[#0B5B35]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5B35] sm:p-7"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -137,9 +251,9 @@ export default async function PengisianPage({
                     <p className="mt-1 text-xs text-[#849289] sm:text-sm">
                       indikator
                     </p>
-                    <p className="mt-4 text-xs font-semibold text-[#0B5B35] sm:text-sm">
-                      Buka daftar <span aria-hidden="true">→</span>
-                    </p>
+                    <span className="mt-4 inline-flex items-center gap-2 self-start rounded-lg bg-[#0B5B35] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-[#073B25] group-hover:shadow-md sm:text-sm">
+                      Buka <span aria-hidden="true">→</span>
+                    </span>
                   </div>
                 </QuarterCardLink>
               );
@@ -147,7 +261,7 @@ export default async function PengisianPage({
           </div>
         </section>
       )}
-      {quarter && (
+      {selectedYear && quarter && (
         <>
           <PengisianFilters quarter={quarter} statuses={statuses} />
           {error && (

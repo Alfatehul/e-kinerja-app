@@ -1,6 +1,7 @@
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import IndicatorReport, { type IndicatorReportRow } from "@/components/IndicatorReport";
+import { getIndicatorYear } from "@/lib/indicator-period";
 
 type ReportAssignment = {
   realization: number | null;
@@ -8,7 +9,16 @@ type ReportAssignment = {
   document_link: string | null;
   indicators: IndicatorData | IndicatorData[] | null;
 };
-type IndicatorData = { code: string; name: string; description: string | null; quarter: string | null; target: number | null; unit: string | null };
+type IndicatorData = {
+  code: string;
+  name: string;
+  description: string | null;
+  period: string | null;
+  deadline: string | null;
+  quarter: string | null;
+  target: number | null;
+  unit: string | null;
+};
 
 export default async function FacultyReportPage() {
   const session = await getCurrentProfile();
@@ -16,7 +26,7 @@ export default async function FacultyReportPage() {
   const [{ data: assignments, error }, { data: faculty }] = await Promise.all([
     supabase
       .from("indicator_assignments")
-      .select("realization, status, document_link, indicators(code, name, description, quarter, target, unit)")
+        .select("realization, status, document_link, indicators(code, name, description, period, deadline, quarter, target, unit)")
       .eq("faculty_id", session!.profile.faculty_id),
     supabase
       .from("faculties")
@@ -31,7 +41,7 @@ export default async function FacultyReportPage() {
       name: indicator.name ?? "-",
       description: indicator.description ?? null,
       facultyName: faculty?.name ?? "Fakultas Anda",
-      period: "",
+      year: getIndicatorYear(indicator.period, indicator.deadline) ?? null,
       quarter: indicator.quarter,
       target: indicator.target == null ? null : Number(indicator.target),
       realization: Number(assignment.realization ?? 0),
