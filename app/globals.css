@@ -28,6 +28,17 @@ body {
   border-color: var(--line);
 }
 
+table :is(th, td) {
+  border-color: inherit;
+  border-bottom: 1.5px solid;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+table td {
+  overflow-wrap: anywhere;
+}
+
 .sidebar-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: #b8cdbd transparent;

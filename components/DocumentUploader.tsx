@@ -140,7 +140,7 @@ export default function DocumentUploader({
           />
           <label
             htmlFor={`upload-${entityId}`}
-            className="inline-block bg-[#EEF0F5] text-[#1B2A4B] text-xs font-semibold px-3 py-2 rounded-md cursor-pointer"
+            className="inline-block rounded-md bg-blue-600 px-3 py-2 text-xs font-semibold text-white cursor-pointer transition hover:bg-blue-700"
           >
             {uploading ? "Mengunggah..." : "+ Unggah Dokumen (PDF/Word/Excel)"}
           </label>

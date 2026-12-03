@@ -38,5 +38,5 @@ export async function verifyAssignment(
 
   revalidatePath("/admin/monitoring");
   revalidatePath(`/admin/monitoring/${id}`);
-  redirect(`/admin/monitoring/${id}?notice=` + encodeURIComponent(action === "approve" ? "Indikator berhasil diverifikasi." : "Pengajuan indikator berhasil ditolak."));
+  redirect(`/admin/monitoring/${id}?notice=` + encodeURIComponent(action === "approve" ? "Indikator berhasil diverifikasi." : "Submit indikator berhasil ditolak."));
 }

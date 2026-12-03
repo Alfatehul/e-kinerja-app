@@ -5,6 +5,7 @@ import { getIndicatorYear } from "@/lib/indicator-period";
 
 type ReportAssignment = {
   realization: number | null;
+  analysis: string | null;
   status: string | null;
   document_link: string | null;
   indicators: IndicatorData | IndicatorData[] | null;
@@ -26,7 +27,7 @@ export default async function FacultyReportPage() {
   const [{ data: assignments, error }, { data: faculty }] = await Promise.all([
     supabase
       .from("indicator_assignments")
-        .select("realization, status, document_link, indicators(code, name, description, period, deadline, quarter, target, unit)")
+        .select("realization, analysis, status, document_link, indicators(code, name, description, period, deadline, quarter, target, unit)")
       .eq("faculty_id", session!.profile.faculty_id),
     supabase
       .from("faculties")
@@ -48,7 +49,8 @@ export default async function FacultyReportPage() {
       unit: indicator.unit ?? "",
       status: assignment.status ?? "-",
       documentLink: assignment.document_link ?? null,
+      analysis: assignment.analysis ?? null,
     }] : [];
   }) as IndicatorReportRow[];
-  return error ? <p className="text-sm text-red-600">Gagal memuat laporan: {error.message}</p> : <IndicatorReport rows={rows} faculties={[]} canFilterFaculty={false} facultyName={faculty?.name ?? "Fakultas Anda"} />;
+  return error ? <p className="text-sm text-red-600">Gagal memuat laporan: {error.message}</p> : <IndicatorReport rows={rows} faculties={[]} canFilterFaculty={false} facultyName={faculty?.name ?? "Fakultas Anda"} showTarget={false} showAnalysis />;
 }

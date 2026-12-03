@@ -9,6 +9,7 @@ const statuses = [
   "Ditolak",
   "Selesai",
 ];
+const statusLabels: Record<string, string> = { Diajukan: "Submit" };
 
 export default async function MonitoringPage({
   searchParams,
@@ -125,7 +126,7 @@ export default async function MonitoringPage({
                     : "border-[#DCE6DF] bg-white text-[#64736A] hover:border-[#A9C7B2] hover:bg-[#F8FBF8]"
                 }`}
               >
-                {s} ({counts[s]})
+                {statusLabels[s] ?? s} ({counts[s]})
               </Link>
             );
           })()
@@ -176,7 +177,7 @@ export default async function MonitoringPage({
             {assignments?.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-5 py-12 text-center text-[#64736A]">
-                  Tidak ada data berstatus &quot;{activeStatus}&quot;.
+                  Tidak ada data berstatus &quot;{statusLabels[activeStatus] ?? activeStatus}&quot;.
                 </td>
               </tr>
             )}

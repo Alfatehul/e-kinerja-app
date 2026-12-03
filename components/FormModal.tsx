@@ -11,6 +11,7 @@ export default function FormModal({
   title,
   className,
   dialogClassName,
+  closeButtonClassName,
   showTitle = false,
   modalId,
 }: {
@@ -19,6 +20,7 @@ export default function FormModal({
   title: string;
   className?: string;
   dialogClassName?: string;
+  closeButtonClassName?: string;
   showTitle?: boolean;
   modalId?: string;
 }) {
@@ -108,7 +110,10 @@ export default function FormModal({
                 type="button"
                 onClick={hideModal}
                 aria-label={`Tutup ${title.toLowerCase()}`}
-                className="absolute right-4 top-4 z-10 rounded-lg border border-[#DCE6DF] bg-white p-2 text-[#64736A] transition hover:bg-[#F5F8F5]"
+                className={
+                  closeButtonClassName ??
+                  "absolute right-4 top-4 z-10 rounded-lg border border-[#DCE6DF] bg-white p-2 text-[#64736A] transition hover:bg-[#F5F8F5]"
+                }
               >
                 <XMarkIcon className="h-5 w-5" />
               </button>

@@ -3,13 +3,17 @@ import { createClient } from "@/lib/supabase/server";
 import {
   addRealization,
   cancelSubmission,
+  deleteAnalysis,
+  updateAnalysis,
   submitForVerification,
 } from "../actions";
 import DeleteRealizationButton from "@/components/DeleteRealizationButton";
+import AnalysisSubmissionFlow from "@/components/AnalysisSubmissionFlow";
 import { updateDocumentLink } from "../actions";
+import DocumentLinkSection from "@/components/DocumentLinkSection";
 import StatusBadge from "@/components/StatusBadge";
 import SubmitButton from "@/components/SubmitButton";
-import FormModal from "@/components/FormModal";
+import RealizationHistoryItem from "@/components/RealizationHistoryItem";
 import EditLogPage from "./log/[logId]/edit/page";
 
 const realizationUnits = [
@@ -73,6 +77,8 @@ export default async function PengisianDetailPage({
   const editable = ["Belum Diisi", "Draft", "Ditolak"].includes(
     assignment.status,
   );
+  const hasRealization =
+    Number(assignment.realization ?? 0) > 0 || Boolean(logs?.length);
   const today = getTodayJakarta();
   const pct =
     assignment.indicators.target == null
@@ -97,26 +103,36 @@ export default async function PengisianDetailPage({
     await updateDocumentLink(
       id,
       String(formData.get("document_link") ?? ""),
-      formData.get("return_path") as string,
-      String(formData.get("modal_id") ?? "") || undefined,
     );
   }
-  async function handleLinkDelete(formData: FormData) {
+  async function handleLinkDelete() {
     "use server";
     await updateDocumentLink(
       id,
       "",
-      formData.get("return_path") as string,
-      String(formData.get("modal_id") ?? "") || undefined,
     );
   }
   async function handleSubmit(formData: FormData) {
     "use server";
     await submitForVerification(
       id,
+      String(formData.get("analysis") ?? ""),
       formData.get("return_path") as string,
       String(formData.get("modal_id") ?? "") || undefined,
     );
+  }
+  async function handleAnalysisSave(formData: FormData) {
+    "use server";
+    await updateAnalysis(
+      id,
+      String(formData.get("analysis") ?? ""),
+      formData.get("return_path") as string,
+      String(formData.get("modal_id") ?? "") || undefined,
+    );
+  }
+  async function handleAnalysisDelete() {
+    "use server";
+    await deleteAnalysis(id);
   }
   async function handleCancelSubmission(formData: FormData) {
     "use server";
@@ -136,21 +152,17 @@ export default async function PengisianDetailPage({
               Triwulan {assignment.indicators.quarter}
             </span>
           )}
-            <StatusBadge status={assignment.status} />
+            <StatusBadge
+              status={assignment.status}
+              label={assignment.status === "Diajukan" ? "Sudah Submit" : undefined}
+            />
         </div>
         <h3 className="mt-2 text-lg font-bold leading-snug tracking-tight text-[#17231D] sm:text-xl">
           {assignment.indicators.name}
         </h3>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <div className="min-w-0 rounded-xl border border-[#DCE6DF] bg-white p-3 sm:rounded-2xl sm:p-4">
-          <p className="text-xs font-semibold text-[#849289] sm:text-sm">Target</p>
-          <p className="mt-1.5 break-words text-base font-bold leading-snug text-[#334A3C] sm:text-lg">
-            {assignment.indicators.target ?? "-"}{" "}
-            <span className="text-xs font-semibold text-[#64736A] sm:text-sm">{assignment.indicators.unit}</span>
-          </p>
-        </div>
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
         <div className="min-w-0 rounded-xl border border-[#B9D7C1] bg-[#F1F8F3] p-3 sm:rounded-2xl sm:p-4">
           <p className="text-xs font-semibold text-[#64736A] sm:text-sm">Realisasi</p>
           <p className="mt-1.5 break-words text-base font-bold leading-snug text-[#0B5B35] sm:text-lg">
@@ -189,6 +201,10 @@ export default async function PengisianDetailPage({
                 type="number"
                 step="any"
                 required
+                autoFocus={
+                  assignment.status === "Belum Diisi" ||
+                  (assignment.status === "Draft" && logs?.length === 0)
+                }
                 className="form-input"
               />
             </div>
@@ -226,9 +242,12 @@ export default async function PengisianDetailPage({
               />
             </div>
           </div>
-          {returnTo && <input type="hidden" name="return_path" value={returnTo} />}
-          {modalId && <input type="hidden" name="modal_id" value={modalId} />}
-          <SubmitButton label="Tambah realisasi" loadingLabel="Menyimpan..." className="self-start px-4 py-2.5" />
+          <SubmitButton
+            label="Tambah realisasi"
+            loadingLabel="Menyimpan..."
+            variant="blue"
+            className="self-start px-4 py-2.5"
+          />
         </form>
       )}
 
@@ -241,109 +260,47 @@ export default async function PengisianDetailPage({
           <p className="px-4 py-5 text-center text-xs text-[#849289]">Belum ada riwayat realisasi.</p>
         )}
         {logs?.map((l) => (
-          <div
+          <RealizationHistoryItem
             key={l.id}
-            className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EFEA] px-4 py-3 text-sm first:border-t-0"
+            amount={l.amount}
+            unit={assignment.realization_unit ?? assignment.indicators.unit ?? ""}
+            date={l.date}
+            editable={editable}
+            deleteButton={
+              editable ? <DeleteRealizationButton assignmentId={id} logId={l.id} /> : undefined
+            }
           >
-            <div>
-              <div className="text-sm font-bold text-[#0B5B35]">
-                +{l.amount} {assignment.realization_unit ?? assignment.indicators.unit ?? ""}
-              </div>
-              <div className="mt-0.5 text-xs text-[#849289]">{l.date}</div>
-            </div>
-            {editable && (
-              <div className="flex items-center gap-3">
-                <FormModal
-                  label="Edit"
-                  title="Edit entri realisasi"
-                  className="text-xs font-bold text-[#0B5B35] hover:underline"
-                >
-                  <EditLogPage
-                    params={Promise.resolve({ id, logId: l.id })}
-                    returnTo={returnTo}
-                  />
-                </FormModal>
-                <DeleteRealizationButton assignmentId={id} logId={l.id} />
-              </div>
-            )}
-          </div>
+            <EditLogPage
+              params={Promise.resolve({ id, logId: l.id })}
+            />
+          </RealizationHistoryItem>
         ))}
         </div>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-[#DCE6DF] bg-white p-4 sm:p-5">
-        <div className="flex-1">
-          <h3 className="mb-1.5 text-sm font-semibold text-[#334A3C]">
-            Tautan dokumen pendukung
-          </h3>
-          {assignment.document_link ? (
-            <a
-              href={assignment.document_link}
-              target="_blank"
-              rel="noreferrer"
-              className="break-all text-sm font-medium text-[#0B5B35] underline"
-            >
-              {assignment.document_link}
-            </a>
-          ) : (
-            <form action={handleLinkSave} className="flex flex-col gap-3">
-              {returnTo && (
-                <input type="hidden" name="return_path" value={returnTo} />
-              )}
-              {modalId && (
-                <input type="hidden" name="modal_id" value={modalId} />
-              )}
-              <input
-                name="document_link"
-                type="url"
-                placeholder="https://drive.google.com/..."
-                className="form-input"
-              />
-              <p className="text-xs text-[#849289]">
-                Tautan wajib diisi saat mengajukan verifikasi.
-              </p>
-              <SubmitButton
-                label="Simpan tautan"
-                loadingLabel="Menyimpan..."
-                className="self-start px-4 py-2.5"
-              />
-            </form>
-          )}
-        </div>
-        {assignment.document_link && (
-          <form action={handleLinkDelete}>
-            {returnTo && (
-              <input type="hidden" name="return_path" value={returnTo} />
-            )}
-            {modalId && (
-              <input type="hidden" name="modal_id" value={modalId} />
-            )}
-            <SubmitButton
-              label="Hapus tautan"
-              loadingLabel="Menghapus..."
-              variant="danger"
-              className="px-4 py-2.5"
-            />
-          </form>
-        )}
-      </section>
-
-      <div className="flex justify-end gap-3">
-        {assignment.status === "Diajukan" && (
-          <form action={handleCancelSubmission}>
-            {returnTo && <input type="hidden" name="return_path" value={returnTo} />}
-            {modalId && <input type="hidden" name="modal_id" value={modalId} />}
-            <SubmitButton label="Batal Ajukan" loadingLabel="Membatalkan..." variant="secondary" className="px-5 py-3" />
-          </form>
-        )}
-        {editable && (
-          <form action={handleSubmit}>
-            {returnTo && <input type="hidden" name="return_path" value={returnTo} />}
-            {modalId && <input type="hidden" name="modal_id" value={modalId} />}
-            <SubmitButton label="Ajukan Verifikasi" loadingLabel="Mengajukan..." className="px-5 py-3" />
-          </form>
-        )}
-      </div>
+      {hasRealization ? (
+        <AnalysisSubmissionFlow
+          initialAnalysis={assignment.analysis}
+          editable={editable}
+          submitted={assignment.status === "Diajukan"}
+          returnPath={returnTo}
+          modalId={modalId}
+          saveAction={handleAnalysisSave}
+          submitAction={handleSubmit}
+          cancelAction={handleCancelSubmission}
+          deleteAction={handleAnalysisDelete}
+        >
+          <DocumentLinkSection
+            initialDocumentLink={assignment.document_link}
+            saveAction={handleLinkSave}
+            deleteAction={handleLinkDelete}
+          />
+        </AnalysisSubmissionFlow>
+      ) : (
+        <p className="rounded-xl border border-dashed border-[#DCE6DF] bg-[#F8FBF8] px-4 py-3 text-sm text-[#64736A]">
+          Tambahkan realisasi terlebih dahulu untuk mengisi analisis dan dokumen pendukung.
+        </p>
+      )}
     </div>
   );
 }

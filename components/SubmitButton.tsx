@@ -8,7 +8,7 @@ interface SubmitButtonProps {
   label?: string;
   loadingLabel?: string;
   className?: string;
-  variant?: "primary" | "danger" | "secondary" | "gold";
+  variant?: "primary" | "danger" | "secondary" | "gold" | "blue" | "muted";
   disabled?: boolean;
   icon?: React.ReactNode;
   formAction?: React.ButtonHTMLAttributes<HTMLButtonElement>["formAction"];
@@ -37,6 +37,9 @@ export default function SubmitButton({
       "border border-[#DCE6DF] bg-white text-[#334A3C] hover:bg-[#F5F8F5] active:scale-[0.99]",
     gold:
       "bg-[#C49A45] text-[#073B25] hover:bg-[#b08738] active:scale-[0.99]",
+    blue:
+      "bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.99] focus:ring-2 focus:ring-blue-600/20",
+    muted: "bg-gray-300 text-gray-600",
   }[variant];
 
   const isDisabled = disabled || pending;

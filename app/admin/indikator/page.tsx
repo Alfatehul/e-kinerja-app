@@ -22,20 +22,42 @@ export default async function IndikatorListPage({
 }) {
   const { q, year, quarter, faculty } = await searchParams;
   const supabase = await createClient();
-  const indicatorsQuery = supabase
-    .from("indicators")
-    .select("*")
-    .order("created_at", { ascending: true });
+  const indicators: Array<Record<string, unknown> & {
+    id: string;
+    code: string | null;
+    name: string;
+    period: string | null;
+    quarter: string | null;
+    deadline: string | null;
+    target: number | null;
+    unit: string | null;
+  }> = [];
+  let indicatorsOffset = 0;
+  let indicatorsError: { message: string } | null = null;
+  while (true) {
+    let indicatorsQuery = supabase
+      .from("indicators")
+      .select("*")
+      .order("created_at", { ascending: true })
+      .range(indicatorsOffset, indicatorsOffset + 999);
+    if (q) indicatorsQuery = indicatorsQuery.or(`code.ilike.%${q}%,name.ilike.%${q}%`);
+    const { data, error } = await indicatorsQuery;
+    if (error) {
+      indicatorsError = error;
+      break;
+    }
+    indicators.push(...((data ?? []) as typeof indicators));
+    if (!data?.length || data.length < 1000) break;
+    indicatorsOffset += 1000;
+  }
   const facultiesQuery = supabase
     .from("faculties")
     .select("id, name, code")
     .eq("status", "Aktif")
     .order("name");
-  if (q) indicatorsQuery.or(`code.ilike.%${q}%,name.ilike.%${q}%`);
-  const [
-    { data: indicators, error },
-    { data: faculties, error: facultiesError },
-  ] = await Promise.all([indicatorsQuery, facultiesQuery]);
+  const { data: faculties, error: facultiesError } =
+    await facultiesQuery;
+  const error = indicatorsError;
   const indicatorYears = new Map<string, number>();
   for (const indicator of indicators ?? []) {
     const indicatorYear = getIndicatorYear(

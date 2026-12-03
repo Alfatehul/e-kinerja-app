@@ -8,12 +8,18 @@ const statusMeta: Record<string, string> = {
   "Perlu Perbaikan": "bg-orange-50 text-orange-700",
 };
 
-export default function StatusBadge({ status }: { status: string }) {
+export default function StatusBadge({
+  status,
+  label = status,
+}: {
+  status: string;
+  label?: string;
+}) {
   return (
     <span
       className={`text-xs font-semibold px-2 py-1 rounded ${statusMeta[status] || statusMeta["Draft"]}`}
     >
-      {status}
+      {label}
     </span>
   );
 }

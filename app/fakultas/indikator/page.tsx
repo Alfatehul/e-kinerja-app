@@ -7,6 +7,7 @@ type Assignment = {
   id: string;
   realization: number;
   realization_unit: string | null;
+  analysis: string | null;
   status: string;
   indicators: {
     code: string;
@@ -59,7 +60,7 @@ export default async function FakultasIndikatorPage({
           Daftar Indikator
         </h1>
         <p className="mt-2 text-sm text-[#64736A]">
-          Pantau target, realisasi, capaian, dan status indikator unit Anda.
+          Pantau realisasi, analisis, capaian, dan status indikator unit Anda.
         </p>
       </div>
 
@@ -175,8 +176,8 @@ export default async function FakultasIndikatorPage({
               <tr>
                 <th className="w-16 px-5 py-4 text-center font-bold">No.</th>
                 <th className="px-5 py-4 font-bold">Indikator</th>
-                <th className="px-5 py-4 font-bold">Target</th>
                 <th className="px-5 py-4 font-bold">Realisasi</th>
+                <th className="px-5 py-4 font-bold">Analisis</th>
                 <th className="px-5 py-4 font-bold">Capaian</th>
                 <th className="px-5 py-4 font-bold">Deadline</th>
                 <th className="px-5 py-4 font-bold">Status</th>
@@ -192,11 +193,20 @@ export default async function FakultasIndikatorPage({
                   <tr key={assignment.id} className="border-t border-[#E8EFEA] transition-colors hover:bg-[#FAFCFA]">
                     <td className="px-5 py-4 text-center text-[#849289]">{index + 1}</td>
                     <td className="max-w-xs px-5 py-4 font-semibold text-[#334A3C]">{assignment.indicators.name}</td>
-                    <td className="px-5 py-4 text-[#52645A]">{target} {assignment.indicators.unit}</td>
                     <td className="px-5 py-4 text-[#52645A]">{assignment.realization} {assignment.realization_unit ?? assignment.indicators.unit ?? ""}</td>
+                    <td className="max-w-sm whitespace-normal px-5 py-4 text-[#52645A]">{assignment.analysis?.trim() || "-"}</td>
                     <td className="px-5 py-4 font-bold text-[#0B5B35]">{pct}%</td>
                     <td className="px-5 py-4 text-[#64736A]">{assignment.indicators.deadline}</td>
-                    <td className="px-5 py-4"><StatusBadge status={assignment.status} /></td>
+                    <td className="px-5 py-4">
+                      <StatusBadge
+                        status={assignment.status}
+                        label={
+                          assignment.status === "Diajukan"
+                            ? "Sudah Submit"
+                            : undefined
+                        }
+                      />
+                    </td>
                   </tr>
                 );
               })}

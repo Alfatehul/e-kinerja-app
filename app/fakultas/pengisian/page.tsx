@@ -14,6 +14,7 @@ type Assignment = {
   realization_unit: string | null;
   status: string;
   document_link: string | null;
+  analysis: string | null;
   indicators: {
     code: string;
     name: string;
@@ -279,7 +280,7 @@ export default async function PengisianPage({
               </p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1100px] border-collapse text-sm">
+              <table className="w-full min-w-[1000px] border-collapse text-sm">
                 <thead className="bg-[#F3F8F4] text-left text-xs uppercase tracking-[0.08em] text-[#64736A]">
                   <tr>
                     <th className="w-16 px-5 py-4 text-center font-bold">
@@ -287,31 +288,15 @@ export default async function PengisianPage({
                     </th>
                     <th className="px-5 py-4 font-bold">Nama indikator</th>
                     <th className="px-5 py-4 font-bold">Deskripsi</th>
-                    <th className="px-5 py-4 font-bold">Target</th>
                     <th className="px-5 py-4 font-bold">Realisasi</th>
+                    <th className="px-5 py-4 font-bold">Analisis</th>
                     <th className="px-5 py-4 font-bold">Status</th>
                     <th className="px-5 py-4 font-bold">Dokumen</th>
-                    <th className="px-5 py-4 font-bold">Capaian</th>
                     <th className="px-5 py-4 text-right font-bold text-red-600">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#CBD8CE]">
                   {rows?.map((assignment, index) => {
-                    const target = assignment.indicators?.target;
-                    const realization = assignment.realization ?? 0;
-                    const achievement = !assignment.indicators
-                      ? null
-                      : target == null
-                        ? realization > 0
-                          ? 100
-                          : 0
-                        : target > 0
-                          ? Math.min(
-                              100,
-                              Math.round((realization / target) * 1000) / 10,
-                            )
-                          : 0;
-
                     return (
                       <tr
                         key={assignment.id}
@@ -326,18 +311,23 @@ export default async function PengisianPage({
                         <td className="max-w-sm whitespace-normal px-5 py-4 text-[#52645A]">
                           {assignment.indicators?.description?.trim() || "-"}
                         </td>
-                        <td className="px-5 py-4 text-[#52645A]">
-                          {assignment.indicators
-                            ? `${assignment.indicators.target} ${assignment.indicators.unit ?? ""}`
-                            : "-"}
-                        </td>
                         <td className="px-5 py-4 font-medium text-[#52645A]">
                           {assignment.indicators
                             ? `${assignment.realization ?? 0} ${assignment.realization_unit ?? assignment.indicators.unit ?? ""}`
                             : "-"}
                         </td>
+                        <td className="max-w-sm whitespace-normal px-5 py-4 text-[#52645A]">
+                          {assignment.analysis?.trim() || "-"}
+                        </td>
                         <td className="px-5 py-4">
-                          <StatusBadge status={assignment.status ?? "Draft"} />
+                          <StatusBadge
+                            status={assignment.status ?? "Draft"}
+                            label={
+                              assignment.status === "Diajukan"
+                                ? "Sudah Submit"
+                                : undefined
+                            }
+                          />
                         </td>
                         <td className="px-5 py-4">
                           {assignment.document_link ? (
@@ -355,9 +345,6 @@ export default async function PengisianPage({
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-4 font-medium text-[#52645A]">
-                          {achievement == null ? "-" : `${achievement}%`}
-                        </td>
                         <td className="px-5 py-4 text-right">
                           <FormModal
                             label="Isi realisasi"
@@ -365,6 +352,7 @@ export default async function PengisianPage({
                             modalId={`pengisian-${assignment.id}`}
                             className="inline-flex rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-blue-700"
                             dialogClassName="max-w-3xl"
+                            closeButtonClassName="absolute right-4 top-4 z-10 rounded-lg border border-red-700 bg-red-600 p-2 text-white transition hover:bg-red-700"
                             showTitle
                           >
                             <PengisianDetailPage
@@ -380,7 +368,7 @@ export default async function PengisianPage({
                   {rows?.length === 0 && (
                     <tr>
                       <td
-                        colSpan={9}
+                        colSpan={8}
                         className="px-5 py-12 text-center text-[#64736A]"
                       >
                         Tidak ada indikator yang sesuai dengan filter.

@@ -263,9 +263,12 @@ function ToastQueryWatcher({
       } else if (
         notice === "submitted" ||
         lower.includes("berhasil diajukan") ||
+        lower.includes("berhasil di-submit") ||
         lower.includes("berhasil dikirim")
       ) {
-        title = "Berhasil Diajukan";
+        title = lower.includes("submit")
+          ? "Berhasil Submit"
+          : "Berhasil Diajukan";
         message =
           notice === "submitted" ? "Pengajuan berhasil dikirim." : notice;
       } else if (
@@ -277,10 +280,12 @@ function ToastQueryWatcher({
         message =
           notice === "approved" ? "Data berhasil diverifikasi." : notice;
       } else if (notice === "rejected" || lower.includes("ditolak")) {
-        title = "Pengajuan Ditolak";
+        title = lower.includes("submit") ? "Submit Ditolak" : "Pengajuan Ditolak";
         message = notice === "rejected" ? "Pengajuan berhasil ditolak." : notice;
       } else if (notice === "cancelled" || lower.includes("dibatalkan")) {
-        title = "Pengajuan Dibatalkan";
+        title = lower.includes("submit")
+          ? "Submit Dibatalkan"
+          : "Pengajuan Dibatalkan";
         message =
           notice === "cancelled" ? "Pengajuan berhasil dibatalkan." : notice;
       } else if (lower.includes("diterbitkan")) {

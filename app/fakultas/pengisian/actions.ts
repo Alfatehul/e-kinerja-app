@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 async function recomputeRealization(assignmentId: string) {
@@ -56,6 +57,32 @@ function getTodayJakarta() {
   }).format(new Date());
 }
 
+async function getEditableFacultyAssignment(assignmentId: string) {
+  const session = await getCurrentProfile();
+  if (
+    !session ||
+    session.profile.role !== "admin_fakultas" ||
+    !session.profile.faculty_id
+  ) {
+    throw new Error("Unauthorized.");
+  }
+
+  const supabase = await createClient();
+  const { data: assignment, error } = await supabase
+    .from("indicator_assignments")
+    .select("analysis, document_link, status")
+    .eq("id", assignmentId)
+    .eq("faculty_id", session.profile.faculty_id)
+    .single();
+
+  if (error) throw new Error(error.message);
+  if (!["Belum Diisi", "Draft", "Ditolak"].includes(assignment.status)) {
+    throw new Error("Indikator tidak dapat diubah pada status ini.");
+  }
+
+  return { supabase, assignment };
+}
+
 export async function addRealization(
   assignmentId: string,
   formData: FormData,
@@ -99,13 +126,6 @@ export async function addRealization(
 
   revalidatePath(`/fakultas/pengisian/${assignmentId}`);
   revalidatePath("/fakultas/pengisian");
-  redirect(
-    withNotice(
-      getReturnPath(assignmentId, formData.get("return_path")),
-      "Realisasi berhasil ditambahkan.",
-      String(formData.get("modal_id") ?? "") || undefined,
-    ),
-  );
 }
 
 export async function deleteRealization(assignmentId: string, logId: string) {
@@ -122,22 +142,28 @@ export async function deleteRealization(assignmentId: string, logId: string) {
 
 export async function submitForVerification(
   assignmentId: string,
+  analysisInput: string,
   returnPath?: string,
   modalId?: string,
 ) {
-  const supabase = await createClient();
-  const { data: assignment, error: assignmentError } = await supabase
-    .from("indicator_assignments")
-    .select("document_link")
-    .eq("id", assignmentId)
-    .single();
+  const analysis = analysisInput.trim();
+  if (!analysis) {
+    redirect(
+      withError(
+        getReturnPath(assignmentId, returnPath),
+        "Analisis wajib diisi sebelum submit.",
+        modalId,
+      ),
+    );
+  }
 
-  if (assignmentError) throw new Error(assignmentError.message);
+  const { supabase, assignment } =
+    await getEditableFacultyAssignment(assignmentId);
   if (!assignment.document_link?.trim()) {
     redirect(
       withError(
         getReturnPath(assignmentId, returnPath),
-        "Link dokumen pendukung wajib diisi sebelum mengajukan verifikasi.",
+        "Link dokumen pendukung wajib diisi sebelum submit.",
         modalId,
       ),
     );
@@ -145,7 +171,7 @@ export async function submitForVerification(
 
   const { error } = await supabase
     .from("indicator_assignments")
-    .update({ status: "Diajukan" })
+    .update({ status: "Diajukan", analysis })
     .eq("id", assignmentId);
   if (error) throw new Error(error.message);
   revalidatePath(`/fakultas/pengisian/${assignmentId}`);
@@ -153,7 +179,7 @@ export async function submitForVerification(
   redirect(
     withNotice(
       getReturnPath(assignmentId, returnPath),
-      "Indikator berhasil diajukan untuk verifikasi.",
+      "Indikator berhasil di-submit.",
       modalId,
     ),
   );
@@ -178,7 +204,7 @@ export async function cancelSubmission(
   redirect(
     withNotice(
       getReturnPath(assignmentId, returnPath),
-      "Pengajuan berhasil dibatalkan.",
+      "Submit berhasil dibatalkan.",
       modalId,
     ),
   );
@@ -187,8 +213,6 @@ export async function cancelSubmission(
 export async function updateDocumentLink(
   assignmentId: string,
   link: string,
-  returnPath?: string,
-  modalId?: string,
 ) {
   const documentLink = link.trim();
   const supabase = await createClient();
@@ -199,10 +223,44 @@ export async function updateDocumentLink(
   if (error) throw new Error(error.message);
   revalidatePath(`/fakultas/pengisian/${assignmentId}`);
   revalidatePath("/fakultas/pengisian");
-  const destination =
-    getReturnPath(assignmentId, returnPath);
-  const notice = documentLink
-    ? "Link dokumen pendukung berhasil disimpan."
-    : "Link dokumen pendukung berhasil dihapus.";
-  redirect(withNotice(destination, notice, modalId));
+}
+
+export async function updateAnalysis(
+  assignmentId: string,
+  analysis: string,
+  returnPath?: string,
+  modalId?: string,
+) {
+  const value = analysis.trim();
+  if (!value) {
+    redirect(
+      withError(
+        getReturnPath(assignmentId, returnPath),
+        "Analisis wajib diisi.",
+        modalId,
+      ),
+    );
+  }
+
+  const { supabase } = await getEditableFacultyAssignment(assignmentId);
+  const { error } = await supabase
+    .from("indicator_assignments")
+    .update({ analysis: value })
+    .eq("id", assignmentId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath(`/fakultas/pengisian/${assignmentId}`);
+  revalidatePath("/fakultas/pengisian");
+}
+
+export async function deleteAnalysis(assignmentId: string) {
+  const { supabase } = await getEditableFacultyAssignment(assignmentId);
+  const { error } = await supabase
+    .from("indicator_assignments")
+    .update({ analysis: null })
+    .eq("id", assignmentId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath(`/fakultas/pengisian/${assignmentId}`);
+  revalidatePath("/fakultas/pengisian");
 }

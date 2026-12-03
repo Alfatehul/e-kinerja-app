@@ -14,6 +14,7 @@ export type IndicatorReportRow = {
   realization: number;
   unit: string;
   documentLink?: string | null;
+  analysis?: string | null;
 };
 
 type IndicatorReportProps = {
@@ -21,6 +22,8 @@ type IndicatorReportProps = {
   faculties: { id: string; name: string }[];
   canFilterFaculty: boolean;
   facultyName?: string;
+  showTarget?: boolean;
+  showAnalysis?: boolean;
 };
 
 const formatNumber = (value: number) =>
@@ -41,6 +44,8 @@ export default function IndicatorReport({
   faculties,
   canFilterFaculty,
   facultyName,
+  showTarget = true,
+  showAnalysis = false,
 }: IndicatorReportProps) {
   const [year, setYear] = useState("all");
   const [quarter, setQuarter] = useState("all");
@@ -108,8 +113,9 @@ export default function IndicatorReport({
       { label: "No", width: 12 },
       { label: "Indikator", width: 48 },
       { label: "Fakultas / Unit", width: 42 },
-      { label: "Target", width: 30 },
+      ...(showTarget ? [{ label: "Target", width: 30 }] : []),
       { label: "Realisasi", width: 30 },
+      ...(showAnalysis ? [{ label: "Analisis", width: 58 }] : []),
       { label: "Deskripsi", width: 58 },
       { label: "Dokumen Pendukung", width: 42 },
     ];
@@ -161,15 +167,18 @@ export default function IndicatorReport({
     let y = drawPageHeading();
     filteredRows.forEach((row, index) => {
       const values = [
-          String(index + 1),
-          row.name,
-          row.facultyName,
-          row.target != null && row.target > 0
-            ? `${formatNumber(row.target)} ${row.unit}`
-            : "-",
-          `${formatNumber(row.realization)} ${row.unit}`,
-          row.description || "-",
-          row.documentLink ? "Tersedia" : "-",
+        String(index + 1),
+        row.name,
+        row.facultyName,
+        ...(showTarget
+          ? [row.target != null && row.target > 0
+              ? `${formatNumber(row.target)} ${row.unit}`
+              : "-"]
+          : []),
+        `${formatNumber(row.realization)} ${row.unit}`,
+        ...(showAnalysis ? [row.analysis?.trim() || "-"] : []),
+        row.description || "-",
+        row.documentLink ? "Tersedia" : "-",
       ];
       const wrapped = values.map((value, columnIndex) =>
         doc.splitTextToSize(value, columns[columnIndex].width - padding * 2),
@@ -220,19 +229,31 @@ export default function IndicatorReport({
   }
 
   function exportExcel() {
+    const headers = [
+      "No",
+      "Indikator",
+      ...(showTarget ? ["Target"] : []),
+      "Realisasi",
+      ...(showAnalysis ? ["Analisis"] : []),
+      "Deskripsi",
+      "Dokumen Pendukung",
+    ];
     const worksheet = XLSX.utils.aoa_to_sheet([
       ["FORMULIR CAPAIAN KINERJA"],
       [`Fakultas / Unit: ${selectedFaculty}`],
       [`Tahun: ${selectedYear}   |   Triwulan: ${selectedQuarter}`],
       [],
-      ["No", "Indikator", "Target", "Realisasi", "Deskripsi", "Dokumen Pendukung"],
+      headers,
       ...filteredRows.map((row, index) => [
         index + 1,
         row.name,
-        row.target != null && row.target > 0
-          ? `${formatNumber(row.target)} ${row.unit}`
-          : "-",
+        ...(showTarget
+          ? [row.target != null && row.target > 0
+              ? `${formatNumber(row.target)} ${row.unit}`
+              : "-"]
+          : []),
         `${formatNumber(row.realization)} ${row.unit}`,
+        ...(showAnalysis ? [row.analysis?.trim() || "-"] : []),
         row.description || "-",
         row.documentLink || "-",
       ]),
@@ -244,7 +265,7 @@ export default function IndicatorReport({
       right: { style: "thin", color: { rgb: "DCE6DF" } },
     };
     for (let row = 4; row <= filteredRows.length + 4; row += 1) {
-      for (let column = 0; column < 6; column += 1) {
+      for (let column = 0; column < headers.length; column += 1) {
         const address = XLSX.utils.encode_cell({ r: row, c: column });
         const cell = worksheet[address];
         if (!cell) continue;
@@ -268,8 +289,9 @@ export default function IndicatorReport({
     worksheet["!cols"] = [
       { wch: 6 },
       { wch: 32 },
-      { wch: 16 },
+      ...(showTarget ? [{ wch: 16 }] : []),
       { wch: 18 },
+      ...(showAnalysis ? [{ wch: 34 }] : []),
       { wch: 34 },
       { wch: 42 },
     ];
@@ -386,8 +408,9 @@ export default function IndicatorReport({
                 <th className="p-3">No</th>
                 <th className="p-3">Indikator</th>
                 <th className="p-3">Fakultas / Unit</th>
-                <th className="p-3">Target</th>
+                {showTarget && <th className="p-3">Target</th>}
                 <th className="p-3">Realisasi</th>
+                {showAnalysis && <th className="p-3">Analisis</th>}
                 <th className="p-3">Deskripsi</th>
                 <th className="p-3">Dokumen Pendukung</th>
                 <th className="p-3">Capaian</th>
@@ -402,14 +425,17 @@ export default function IndicatorReport({
                   <td className="p-3">{index + 1}</td>
                   <td className="p-3">{row.name}</td>
                   <td className="p-3">{row.facultyName}</td>
-                  <td className="p-3">
+                  {showTarget && <td className="p-3">
                     {row.target != null && row.target > 0
                       ? `${formatNumber(row.target)} ${row.unit}`
                       : "-"}
-                  </td>
+                  </td>}
                   <td className="p-3">
                     {formatNumber(row.realization)} {row.unit}
                   </td>
+                  {showAnalysis && (
+                    <td className="p-3 whitespace-pre-wrap">{row.analysis?.trim() || "-"}</td>
+                  )}
                   <td className="p-3">{row.description || "-"}</td>
                   <td className="p-3">
                     {row.documentLink ? (
@@ -425,7 +451,10 @@ export default function IndicatorReport({
               ))}
               {filteredRows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-[#64736A]">
+                  <td
+                    colSpan={4 + (showTarget ? 1 : 0) + (showAnalysis ? 1 : 0) + 3}
+                    className="p-8 text-center text-[#64736A]"
+                  >
                     Tidak ada data untuk filter yang dipilih.
                   </td>
                 </tr>

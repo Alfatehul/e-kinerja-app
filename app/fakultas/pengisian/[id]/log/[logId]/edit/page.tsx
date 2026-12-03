@@ -1,4 +1,5 @@
-import { redirect, notFound } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SubmitButton from "@/components/SubmitButton";
 
@@ -17,10 +18,8 @@ async function recomputeRealization(assignmentId: string) {
 
 export default async function EditLogPage({
   params,
-  returnTo = "",
 }: {
   params: Promise<{ id: string; logId: string }>;
-  returnTo?: string;
 }) {
   const { id, logId } = await params;
   const supabase = await createClient();
@@ -46,13 +45,8 @@ export default async function EditLogPage({
     if (error) throw new Error(error.message);
 
     await recomputeRealization(id);
-    const returnPath =
-      formData.get("return_path") === "/fakultas/pengisian"
-        ? "/fakultas/pengisian"
-        : `/fakultas/pengisian/${id}`;
-    redirect(
-      `${returnPath}?notice=${encodeURIComponent("Realisasi berhasil diperbarui.")}&modal=closed`,
-    );
+    revalidatePath(`/fakultas/pengisian/${id}`);
+    revalidatePath("/fakultas/pengisian");
   }
 
   return (
@@ -64,9 +58,6 @@ export default async function EditLogPage({
         action={updateLog}
         className="bg-white border border-[#E1DDCF] rounded-lg p-6 flex flex-col gap-4"
       >
-        {returnTo && (
-          <input type="hidden" name="return_path" value={returnTo} />
-        )}
         <div>
           <label className="block text-sm font-semibold mb-1">Jumlah</label>
           <input
