@@ -223,6 +223,20 @@ const navFakultas = [
     ),
   },
   {
+    section: "Kinerja",
+    href: "/buku-panduan-pengisian-pada-web.pdf",
+    label: "Panduan Mengisi Indikator",
+    external: true,
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M6 3h9l4 4v14H6z" />
+        <path d="M14 3v5h5" />
+        <path d="M9 13h6" />
+        <path d="M9 17h4" />
+      </svg>
+    ),
+  },
+  {
     section: "Komunikasi",
     href: "/fakultas/pengumuman",
     label: "Pengumuman",
@@ -345,6 +359,7 @@ export default function Sidebar({
       <nav className="sidebar-scrollbar relative min-h-0 flex-1 overflow-y-auto px-3 py-5 whitespace-nowrap">
         {items.map((item, index) => {
           const active = pathname === item.href;
+          const external = "external" in item && item.external;
 
           return (
             <div key={item.href}>
@@ -355,33 +370,48 @@ export default function Sidebar({
                   {item.section}
                 </div>
               ) : null}
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                className={`group relative mb-1 flex items-center gap-3 rounded-xl border px-3.5 py-3 text-sm transition-all ${
-                  active
-                    ? "border-[#C8DED0] bg-white/85 font-semibold text-[#1F4B35] shadow-sm"
-                    : "border-transparent text-[#5F796A] hover:bg-white/65 hover:text-[#294438]"
-                }`}
-              >
-                {active && (
-                  <span className="absolute -left-3 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-[#C49A45]" />
-                )}
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center">
-                  {(() => {
-                    const Icon =
-                      heroIcons[item.label as keyof typeof heroIcons];
-                    return Icon ? (
-                      <Icon
-                        aria-hidden="true"
-                        className={`h-5 w-5 transition-transform group-hover:scale-110 ${active ? "text-[#B28638]" : ""}`}
-                      />
-                    ) : null;
-                  })()}
-                </span>
+              {external ? (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={onNavigate}
+                  className="group relative mb-1 flex items-center gap-3 rounded-xl border border-transparent px-3.5 py-3 text-sm text-[#5F796A] transition-all hover:bg-white/65 hover:text-[#294438]"
+                >
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              ) : (
+                <Link
+                  href={item.href}
+                  onClick={onNavigate}
+                  className={`group relative mb-1 flex items-center gap-3 rounded-xl border px-3.5 py-3 text-sm transition-all ${
+                    active
+                      ? "border-[#C8DED0] bg-white/85 font-semibold text-[#1F4B35] shadow-sm"
+                      : "border-transparent text-[#5F796A] hover:bg-white/65 hover:text-[#294438]"
+                  }`}
+                >
+                  {active && (
+                    <span className="absolute -left-3 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-[#C49A45]" />
+                  )}
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    {(() => {
+                      const Icon =
+                        heroIcons[item.label as keyof typeof heroIcons];
+                      return Icon ? (
+                        <Icon
+                          aria-hidden="true"
+                          className={`h-5 w-5 transition-transform group-hover:scale-110 ${active ? "text-[#B28638]" : ""}`}
+                        />
+                      ) : null;
+                    })()}
+                  </span>
 
-                <span>{item.label}</span>
-              </Link>
+                  <span>{item.label}</span>
+                </Link>
+              )}
             </div>
           );
         })}
