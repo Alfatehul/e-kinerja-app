@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import SubmitButton from "@/components/SubmitButton";
+import EditRealizationLogForm from "@/components/EditRealizationLogForm";
 
 async function recomputeRealization(assignmentId: string) {
   const supabase = await createClient();
@@ -54,33 +54,11 @@ export default async function EditLogPage({
       <h1 className="font-serif text-xl font-semibold mb-4">
         Edit Entri Realisasi
       </h1>
-      <form
+      <EditRealizationLogForm
         action={updateLog}
-        className="bg-white border border-[#E1DDCF] rounded-lg p-6 flex flex-col gap-4"
-      >
-        <div>
-          <label className="block text-sm font-semibold mb-1">Jumlah</label>
-          <input
-            name="amount"
-            type="number"
-            step="any"
-            required
-            defaultValue={log.amount}
-            className="w-full border border-[#E1DDCF] rounded-md p-2 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold mb-1">Tanggal</label>
-          <input
-            name="date"
-            type="date"
-            required
-            defaultValue={log.date}
-            className="w-full border border-[#E1DDCF] rounded-md p-2 text-sm"
-          />
-        </div>
-        <SubmitButton label="Simpan Perubahan" loadingLabel="Menyimpan..." className="self-start rounded-md px-4 py-2" />
-      </form>
+        amount={log.amount}
+        date={log.date}
+      />
     </div>
   );
 }

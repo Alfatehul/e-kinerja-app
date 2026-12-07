@@ -32,16 +32,6 @@ function getReturnPath(assignmentId: string, returnPath: unknown) {
     : detailPath;
 }
 
-function withNotice(
-  destination: string,
-  notice: string,
-  modalId?: string,
-) {
-  const params = new URLSearchParams({ notice });
-  params.set("modal", modalId ?? "closed");
-  return `${destination}${destination.includes("?") ? "&" : "?"}${params}`;
-}
-
 function withError(destination: string, error: string, modalId?: string) {
   const params = new URLSearchParams({ error });
   params.set("modal", modalId ?? "closed");
@@ -143,30 +133,16 @@ export async function deleteRealization(assignmentId: string, logId: string) {
 export async function submitForVerification(
   assignmentId: string,
   analysisInput: string,
-  returnPath?: string,
-  modalId?: string,
-) {
+): Promise<string | void> {
   const analysis = analysisInput.trim();
   if (!analysis) {
-    redirect(
-      withError(
-        getReturnPath(assignmentId, returnPath),
-        "Analisis wajib diisi sebelum submit.",
-        modalId,
-      ),
-    );
+    return "Analisis wajib diisi sebelum submit.";
   }
 
   const { supabase, assignment } =
     await getEditableFacultyAssignment(assignmentId);
   if (!assignment.document_link?.trim()) {
-    redirect(
-      withError(
-        getReturnPath(assignmentId, returnPath),
-        "Link dokumen pendukung wajib diisi sebelum submit.",
-        modalId,
-      ),
-    );
+    return "Link dokumen pendukung wajib diisi sebelum submit.";
   }
 
   const { error } = await supabase
@@ -176,19 +152,10 @@ export async function submitForVerification(
   if (error) throw new Error(error.message);
   revalidatePath(`/fakultas/pengisian/${assignmentId}`);
   revalidatePath("/fakultas/pengisian");
-  redirect(
-    withNotice(
-      getReturnPath(assignmentId, returnPath),
-      "Indikator berhasil di-submit.",
-      modalId,
-    ),
-  );
 }
 
 export async function cancelSubmission(
   assignmentId: string,
-  returnPath?: string,
-  modalId?: string,
 ) {
   const supabase = await createClient();
   const { error } = await supabase
@@ -201,13 +168,6 @@ export async function cancelSubmission(
 
   revalidatePath(`/fakultas/pengisian/${assignmentId}`);
   revalidatePath("/fakultas/pengisian");
-  redirect(
-    withNotice(
-      getReturnPath(assignmentId, returnPath),
-      "Submit berhasil dibatalkan.",
-      modalId,
-    ),
-  );
 }
 
 export async function updateDocumentLink(

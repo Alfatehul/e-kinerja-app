@@ -39,6 +39,7 @@ export default function DocumentLinkSection({
         </h3>
         {documentLink ? (
           <a
+            id="document-link-target"
             href={documentLink}
             target="_blank"
             rel="noreferrer"
@@ -49,6 +50,7 @@ export default function DocumentLinkSection({
         ) : (
           <form action={handleSave} className="flex flex-col gap-3">
             <input
+              id="document-link-target"
               name="document_link"
               type="url"
               placeholder="https://drive.google.com/..."

@@ -1,16 +1,19 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import SubmitButton from "@/components/SubmitButton";
 import { useToast } from "@/components/ToastProvider";
 
 type FormAction = (formData: FormData) => void | Promise<void>;
+type SubmitAction = (formData: FormData) => void | string | Promise<void | string>;
 
 export default function AnalysisSubmissionFlow({
   initialAnalysis,
   editable,
   submitted,
+  documentAvailable,
   returnPath,
   modalId,
   saveAction,
@@ -22,17 +25,19 @@ export default function AnalysisSubmissionFlow({
   initialAnalysis: string | null;
   editable: boolean;
   submitted: boolean;
+  documentAvailable: boolean;
   returnPath?: string;
   modalId?: string;
   saveAction: FormAction;
-  submitAction: FormAction;
+  submitAction: SubmitAction;
   cancelAction: FormAction;
   deleteAction: FormAction;
   children: ReactNode;
 }) {
   const [analysis, setAnalysis] = useState(initialAnalysis ?? "");
   const [savedAnalysis, setSavedAnalysis] = useState(initialAnalysis ?? "");
-  const { success } = useToast();
+  const { success, error: showError } = useToast();
+  const reduceMotion = useReducedMotion();
   const normalizedAnalysis = analysis.trim();
   const analysisSaved =
     Boolean(normalizedAnalysis) && normalizedAnalysis === savedAnalysis.trim();
@@ -41,6 +46,9 @@ export default function AnalysisSubmissionFlow({
     await saveAction(formData);
     setSavedAnalysis(String(formData.get("analysis") ?? "").trim());
     success("Analisis berhasil disimpan.");
+    const documentTarget = document.getElementById("document-link-target");
+    documentTarget?.focus();
+    documentTarget?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   async function handleDelete(formData: FormData) {
@@ -50,9 +58,32 @@ export default function AnalysisSubmissionFlow({
     success("Analisis berhasil dihapus.");
   }
 
+  async function handleSubmit(formData: FormData) {
+    const result = await submitAction(formData);
+    if (typeof result === "string") {
+      showError(result);
+      return;
+    }
+
+    success("Indikator berhasil di-submit.");
+  }
+
+  async function handleCancel(formData: FormData) {
+    await cancelAction(formData);
+    success("Submit berhasil dibatalkan.");
+  }
+
   return (
     <>
-      <section className="rounded-2xl border border-[#DCE6DF] bg-white p-4 sm:p-5">
+      <motion.section
+        initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: reduceMotion ? 0.12 : 0.38,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="rounded-2xl border border-[#DCE6DF] bg-white p-4 sm:p-5"
+      >
         <h3 className="mb-3 text-sm font-semibold text-[#334A3C]">Analisis</h3>
         {editable ? (
           <form action={handleSave} className="flex flex-col gap-3">
@@ -63,6 +94,7 @@ export default function AnalysisSubmissionFlow({
               <input type="hidden" name="modal_id" value={modalId} />
             )}
             <textarea
+              id="analysis-input"
               name="analysis"
               value={analysis}
               onChange={(event) => setAnalysis(event.target.value)}
@@ -92,19 +124,13 @@ export default function AnalysisSubmissionFlow({
             </ConfirmSubmitButton>
           </form>
         )}
-      </section>
+      </motion.section>
 
       {children}
 
       <div className="flex justify-end gap-3">
         {submitted && (
-          <form action={cancelAction}>
-            {returnPath && (
-              <input type="hidden" name="return_path" value={returnPath} />
-            )}
-            {modalId && (
-              <input type="hidden" name="modal_id" value={modalId} />
-            )}
+          <form action={handleCancel}>
             <SubmitButton
               label="Batalkan Submit"
               loadingLabel="Membatalkan..."
@@ -114,22 +140,23 @@ export default function AnalysisSubmissionFlow({
           </form>
         )}
         {editable && (
-          <form action={submitAction}>
-            <input type="hidden" name="analysis" value={analysis} />
-            {returnPath && (
-              <input type="hidden" name="return_path" value={returnPath} />
+          <div className="flex flex-col items-end gap-2">
+            {!documentAvailable && (
+              <p className="text-xs text-red-600">
+                Isi dan simpan tautan dokumen pendukung sebelum submit.
+              </p>
             )}
-            {modalId && (
-              <input type="hidden" name="modal_id" value={modalId} />
-            )}
-            <SubmitButton
-              label="Submit"
-              loadingLabel="Mengirim..."
-              variant={analysisSaved ? "blue" : "muted"}
-              disabled={!analysisSaved}
-              className="px-5 py-3"
-            />
-          </form>
+            <form action={handleSubmit}>
+              <input type="hidden" name="analysis" value={analysis} />
+              <SubmitButton
+                label="Submit"
+                loadingLabel="Mengirim..."
+                variant={analysisSaved && documentAvailable ? "blue" : "muted"}
+                disabled={!analysisSaved || !documentAvailable}
+                className="px-5 py-3"
+              />
+            </form>
+          </div>
         )}
       </div>
     </>

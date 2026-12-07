@@ -15,6 +15,7 @@ import StatusBadge from "@/components/StatusBadge";
 import SubmitButton from "@/components/SubmitButton";
 import RealizationHistoryItem from "@/components/RealizationHistoryItem";
 import EditLogPage from "./log/[logId]/edit/page";
+import RealizationForm from "@/components/RealizationForm";
 
 const realizationUnits = [
   "tahun",
@@ -114,11 +115,9 @@ export default async function PengisianDetailPage({
   }
   async function handleSubmit(formData: FormData) {
     "use server";
-    await submitForVerification(
+    return submitForVerification(
       id,
       String(formData.get("analysis") ?? ""),
-      formData.get("return_path") as string,
-      String(formData.get("modal_id") ?? "") || undefined,
     );
   }
   async function handleAnalysisSave(formData: FormData) {
@@ -134,13 +133,9 @@ export default async function PengisianDetailPage({
     "use server";
     await deleteAnalysis(id);
   }
-  async function handleCancelSubmission(formData: FormData) {
+  async function handleCancelSubmission() {
     "use server";
-    await cancelSubmission(
-      id,
-      formData.get("return_path") as string,
-      String(formData.get("modal_id") ?? "") || undefined,
-    );
+    await cancelSubmission(id);
   }
 
   return (
@@ -185,9 +180,9 @@ export default async function PengisianDetailPage({
 
       <section className="overflow-hidden rounded-2xl border border-[#DCE6DF] bg-white">
         {editable && (
-        <form
+        <RealizationForm
           action={handleAdd}
-          className="flex flex-col gap-4 p-4 sm:p-5"
+          realizationCount={logs?.length ?? 0}
         >
           <div className="border-b border-[#EDF2EE] pb-3">
             <h3 className="text-base font-bold text-[#17231D]">Tambah realisasi</h3>
@@ -248,7 +243,7 @@ export default async function PengisianDetailPage({
             variant="blue"
             className="self-start px-4 py-2.5"
           />
-        </form>
+        </RealizationForm>
       )}
 
         <div className={editable ? "border-t border-[#DCE6DF]" : ""}>
@@ -283,6 +278,7 @@ export default async function PengisianDetailPage({
           initialAnalysis={assignment.analysis}
           editable={editable}
           submitted={assignment.status === "Diajukan"}
+          documentAvailable={Boolean(assignment.document_link?.trim())}
           returnPath={returnTo}
           modalId={modalId}
           saveAction={handleAnalysisSave}

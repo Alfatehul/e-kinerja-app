@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
 import { XMarkIcon } from "@heroicons/react/24/outline";
@@ -28,20 +28,32 @@ export default function FormModal({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const currentModal = searchParams.get("modal");
+  const previousModal = useRef(currentModal);
   const visible =
-    (open || (!!modalId && searchParams.get("modal") === modalId)) &&
-    searchParams.get("modal") !== "closed";
+    !dismissed &&
+    (open || (!!modalId && currentModal === modalId)) &&
+    currentModal !== "closed";
+
+  useEffect(() => {
+    if (currentModal === modalId && previousModal.current !== modalId) {
+      setDismissed(false);
+    }
+    previousModal.current = currentModal;
+  }, [currentModal, modalId]);
 
   const hideModal = useCallback(() => {
     setOpen(false);
-    if (modalId && searchParams.get("modal") === modalId) {
+    setDismissed(true);
+    if (modalId && currentModal === modalId) {
       const params = new URLSearchParams(searchParams.toString());
       params.delete("modal");
       router.replace(`${pathname}${params.size ? `?${params.toString()}` : ""}`, {
         scroll: false,
       });
     }
-  }, [modalId, pathname, router, searchParams]);
+  }, [currentModal, modalId, pathname, router, searchParams]);
 
   useEffect(() => {
     if (!visible) return;
@@ -58,6 +70,7 @@ export default function FormModal({
 
   function showModal() {
     setOpen(true);
+    setDismissed(false);
     if (modalId) {
       const params = new URLSearchParams(searchParams.toString());
       params.set("modal", modalId);
