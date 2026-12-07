@@ -183,6 +183,7 @@ export default async function PengisianDetailPage({
         <RealizationForm
           action={handleAdd}
           realizationCount={logs?.length ?? 0}
+          tableId={`realization-management-${id}`}
         >
           <div className="border-b border-[#EDF2EE] pb-3">
             <h3 className="text-base font-bold text-[#17231D]">Tambah realisasi</h3>
@@ -246,7 +247,10 @@ export default async function PengisianDetailPage({
         </RealizationForm>
       )}
 
-        <div className={editable ? "border-t border-[#DCE6DF]" : ""}>
+        <div
+          id={`realization-management-${id}`}
+          className={`relative min-h-[200px] ${editable ? "border-t border-[#DCE6DF]" : ""}`}
+        >
         <div className="flex items-center justify-between border-b border-[#DCE6DF] bg-[#F8FBF8] px-4 py-3">
           <h3 className="text-base font-bold text-[#17231D]">Riwayat realisasi</h3>
           <span className="text-xs text-[#849289]">{logs?.length ?? 0} entri</span>
@@ -262,7 +266,13 @@ export default async function PengisianDetailPage({
             date={l.date}
             editable={editable}
             deleteButton={
-              editable ? <DeleteRealizationButton assignmentId={id} logId={l.id} /> : undefined
+              editable ? (
+                <DeleteRealizationButton
+                  assignmentId={id}
+                  logId={l.id}
+                  tableId={`realization-management-${id}`}
+                />
+              ) : undefined
             }
           >
             <EditLogPage

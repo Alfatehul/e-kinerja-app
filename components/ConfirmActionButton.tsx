@@ -10,12 +10,14 @@ export default function ConfirmActionButton({
   className,
   successMessage,
   successTitle,
+  closeOnConfirmStart = false,
 }: {
   onConfirm: () => Promise<void>;
   message: string;
   className: string;
   successMessage?: string;
   successTitle?: string;
+  closeOnConfirmStart?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -23,6 +25,7 @@ export default function ConfirmActionButton({
 
   async function confirmAction() {
     setBusy(true);
+    if (closeOnConfirmStart) setOpen(false);
     try {
       await onConfirm();
       setOpen(false);
