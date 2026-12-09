@@ -199,18 +199,6 @@ const navFakultas = [
   },
   {
     section: "Kinerja",
-    href: "/fakultas/indikator",
-    label: "Daftar Indikator",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <path d="M4 19V5" />
-        <path d="M4 19h16" />
-        <path d="M7 16l4-5 3 2 5-7" />
-      </svg>
-    ),
-  },
-  {
-    section: "Kinerja",
     href: "/fakultas/pengisian",
     label: "Pengisian Indikator",
     icon: (
