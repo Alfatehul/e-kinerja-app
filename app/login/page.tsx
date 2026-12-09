@@ -77,14 +77,17 @@ export default function LoginPage() {
     setLoading(false);
     setSuccess(true);
 
-    window.setTimeout(() => {
-      router.push(
-        profile?.role === "admin_biro"
-          ? "/admin/dashboard"
-          : "/fakultas/dashboard",
-      );
-      router.refresh();
-    }, shouldReduceMotion ? 100 : 650);
+    window.setTimeout(
+      () => {
+        router.push(
+          profile?.role === "admin_biro"
+            ? "/admin/dashboard"
+            : "/fakultas/dashboard",
+        );
+        router.refresh();
+      },
+      shouldReduceMotion ? 100 : 650,
+    );
   }
 
   function handleButtonMove(event: React.MouseEvent<HTMLButtonElement>) {
@@ -111,7 +114,9 @@ export default function LoginPage() {
       },
     ]);
     window.setTimeout(() => {
-      setRipples((current) => current.filter((ripple) => ripple.id !== rippleId));
+      setRipples((current) =>
+        current.filter((ripple) => ripple.id !== rippleId),
+      );
     }, 650);
   }
 
@@ -138,9 +143,7 @@ export default function LoginPage() {
       <motion.div
         aria-hidden="true"
         animate={
-          shouldReduceMotion
-            ? undefined
-            : { x: [0, -24, 0], y: [0, 16, 0] }
+          shouldReduceMotion ? undefined : { x: [0, -24, 0], y: [0, 16, 0] }
         }
         transition={{ duration: 19, repeat: Infinity, ease: "easeInOut" }}
         className="absolute -bottom-52 -right-32 h-[520px] w-[520px] rounded-full border border-violet-300/5 bg-violet-500/[0.05] blur-3xl"
@@ -194,7 +197,8 @@ export default function LoginPage() {
                 </span>
               </h1>
               <p className="mt-4 max-w-md text-sm leading-6 text-[#668075]">
-                Gunakan akun unit kerja untuk mengelola indikator dan capaian kinerja.
+                Gunakan akun unit kerja untuk mengelola indikator dan capaian
+                kinerja.
               </p>
             </motion.div>
 
@@ -213,7 +217,10 @@ export default function LoginPage() {
                 {...fieldMotion}
                 transition={{ delay: 0.24, duration: 0.55 }}
               >
-                <label htmlFor="email" className="mb-2 block text-sm font-medium text-[#415e50]">
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-sm font-medium text-[#415e50]"
+                >
                   Email
                 </label>
                 <div className="group relative">
@@ -228,7 +235,7 @@ export default function LoginPage() {
                     onChange={(event) => setEmail(event.target.value)}
                     required
                     autoComplete="email"
-                    placeholder="nama@uinarraniry.ac.id"
+                    placeholder="kodeunit@gmail.com"
                     className="h-14 w-full rounded-2xl border border-[#ccddd2] bg-white/70 pl-12 pr-4 text-sm text-[#173229] shadow-[0_8px_24px_rgba(55,103,75,.06),inset_0_1px_0_rgba(255,255,255,.75)] backdrop-blur-xl transition-all duration-300 placeholder:text-[#98aa9f] focus:border-[#75ad8e] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#76ba9560]"
                   />
                 </div>
@@ -238,7 +245,10 @@ export default function LoginPage() {
                 {...fieldMotion}
                 transition={{ delay: 0.32, duration: 0.55 }}
               >
-                <label htmlFor="password" className="mb-2 block text-sm font-medium text-[#415e50]">
+                <label
+                  htmlFor="password"
+                  className="mb-2 block text-sm font-medium text-[#415e50]"
+                >
                   Password
                 </label>
                 <div className="group relative">
@@ -258,13 +268,21 @@ export default function LoginPage() {
                   />
                   <button
                     type="button"
-                    aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                    aria-label={
+                      showPassword
+                        ? "Sembunyikan password"
+                        : "Tampilkan password"
+                    }
                     onClick={() => setShowPassword((visible) => !visible)}
                     className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-[#81988b] transition hover:bg-[#e7f0ea] hover:text-[#19845a]"
                   >
                     <motion.span
                       key={showPassword ? "hidden" : "shown"}
-                      initial={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.7, rotate: -20 }}
+                      initial={
+                        shouldReduceMotion
+                          ? undefined
+                          : { opacity: 0, scale: 0.7, rotate: -20 }
+                      }
                       animate={{ opacity: 1, scale: 1, rotate: 0 }}
                     >
                       {showPassword ? (
@@ -299,15 +317,29 @@ export default function LoginPage() {
                   onMouseLeave={resetButtonPosition}
                   onClick={handleButtonClick}
                   style={{ x: springX, y: springY }}
-                  whileHover={shouldReduceMotion ? undefined : { scale: 1.015, y: -2 }}
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.985, y: 1 }}
+                  whileHover={
+                    shouldReduceMotion ? undefined : { scale: 1.015, y: -2 }
+                  }
+                  whileTap={
+                    shouldReduceMotion ? undefined : { scale: 0.985, y: 1 }
+                  }
                   className="group relative h-14 w-full overflow-hidden rounded-2xl border border-cyan-200/20 bg-gradient-to-r from-[#174b92] via-[#315eb5] to-[#6750ba] px-5 text-sm font-bold text-white shadow-[0_16px_40px_rgba(54,91,190,.28),inset_0_1px_0_rgba(255,255,255,.20)] disabled:cursor-not-allowed"
                 >
                   {ripples.map((ripple) => (
                     <motion.span
                       key={ripple.id}
-                      initial={{ width: 12, height: 12, opacity: 0.35, scale: 1 }}
-                      animate={{ width: 260, height: 260, opacity: 0, scale: 1 }}
+                      initial={{
+                        width: 12,
+                        height: 12,
+                        opacity: 0.35,
+                        scale: 1,
+                      }}
+                      animate={{
+                        width: 260,
+                        height: 260,
+                        opacity: 0,
+                        scale: 1,
+                      }}
                       transition={{ duration: 0.62, ease: "easeOut" }}
                       className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"
                       style={{ left: ripple.x, top: ripple.y }}
@@ -321,14 +353,21 @@ export default function LoginPage() {
                           animate={{ scale: 1, rotate: 0 }}
                           className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15"
                         >
-                          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true">
+                          <svg
+                            viewBox="0 0 20 20"
+                            className="h-4 w-4"
+                            fill="none"
+                            aria-hidden="true"
+                          >
                             <motion.path
                               d="m4 10 4 4 8-8"
                               stroke="currentColor"
                               strokeWidth="2"
                               strokeLinecap="round"
                               strokeLinejoin="round"
-                              initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
+                              initial={{
+                                pathLength: shouldReduceMotion ? 1 : 0,
+                              }}
                               animate={{ pathLength: 1 }}
                               transition={{ duration: 0.4, ease: "easeOut" }}
                             />
@@ -418,7 +457,12 @@ export default function LoginPage() {
               animate={{ scale: 1, y: 0 }}
               className="flex h-20 w-20 items-center justify-center rounded-full border border-[#a9cfb5] bg-gradient-to-br from-white/90 to-[#dcefe2] shadow-[0_0_70px_rgba(91,163,115,.28)]"
             >
-              <svg viewBox="0 0 40 40" className="h-10 w-10 text-[#238553]" fill="none" aria-hidden="true">
+              <svg
+                viewBox="0 0 40 40"
+                className="h-10 w-10 text-[#238553]"
+                fill="none"
+                aria-hidden="true"
+              >
                 <motion.path
                   d="m9 20 7 7 15-15"
                   stroke="currentColor"

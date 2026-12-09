@@ -303,7 +303,7 @@ export default async function PengisianDetailPage({
           />
         </AnalysisSubmissionFlow>
       ) : (
-        <p className="rounded-xl border border-dashed border-[#DCE6DF] bg-[#F8FBF8] px-4 py-3 text-sm text-[#64736A]">
+        <p className="rounded-xl border border-dashed border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600">
           Tambahkan realisasi terlebih dahulu untuk mengisi analisis dan dokumen pendukung.
         </p>
       )}
