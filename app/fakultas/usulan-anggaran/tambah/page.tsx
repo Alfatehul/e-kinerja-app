@@ -142,12 +142,12 @@ export default function TambahUsulanPage() {
           <input
             id="tor_link"
             name="tor_link"
-            type="url"
-            placeholder="https://drive.google.com/..."
+            type="text"
+            placeholder="https://... atau www..."
             className="form-input"
           />
           <p className="mt-2 text-xs text-[#849289]">
-            Masukkan tautan TOR yang dapat diakses oleh verifikator.
+            Mendukung Google Drive, OneDrive, Dropbox, atau tautan lain. Pastikan tautan TOR dapat diakses oleh verifikator.
           </p>
         </div>
         <div>
@@ -157,12 +157,12 @@ export default function TambahUsulanPage() {
           <input
             id="rab_link"
             name="rab_link"
-            type="url"
-            placeholder="https://drive.google.com/..."
+            type="text"
+            placeholder="https://... atau www..."
             className="form-input"
           />
           <p className="mt-2 text-xs text-[#849289]">
-            Masukkan tautan RAB yang dapat diakses oleh verifikator.
+            Mendukung Google Drive, OneDrive, Dropbox, atau tautan lain. Pastikan tautan RAB dapat diakses oleh verifikator.
           </p>
         </div>
         <div className="flex flex-col-reverse gap-3 border-t border-[#EDF2EE] pt-5 sm:flex-row sm:justify-end">

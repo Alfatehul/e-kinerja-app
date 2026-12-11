@@ -78,8 +78,9 @@ export default async function PengisianDetailPage({
   const editable = ["Belum Diisi", "Draft", "Ditolak"].includes(
     assignment.status,
   );
-  const hasRealization =
-    Number(assignment.realization ?? 0) > 0 || Boolean(logs?.length);
+  const hasRealization = (logs ?? []).some(
+    (log) => Number(log.amount) !== 0,
+  );
   const today = getTodayJakarta();
   const pct =
     assignment.indicators.target == null

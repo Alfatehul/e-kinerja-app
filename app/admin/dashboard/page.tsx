@@ -42,8 +42,6 @@ type Assignment = {
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
   const [
-    { data: indicators },
-    { data: assignments },
     { data: faculties },
     { data: dashboardFaculties, error: dashboardFacultyError },
     { data: dashboardAssignments, error: dashboardAssignmentError },
@@ -52,14 +50,6 @@ export default async function AdminDashboardPage() {
     { data: announcements },
     { data: facultyAchievements, error: facultyAchievementsError },
   ] = await Promise.all([
-    supabase
-      .from("indicators")
-      .select("id, target, deadline, code, name, unit, period, quarter"),
-    supabase
-      .from("indicator_assignments")
-      .select(
-        "id, indicator_id, faculty_id, realization, realization_unit, status",
-      ),
     supabase.from("faculties").select("id, name, code").eq("status", "Aktif"),
     supabase.from("faculties").select("id, name, code, status").order("name"),
     supabase
@@ -93,8 +83,40 @@ export default async function AdminDashboardPage() {
     );
   }
 
-  const indicatorData = (indicators ?? []) as Indicator[];
-  const assignmentData = (assignments ?? []) as Assignment[];
+  const indicatorData: Indicator[] = [];
+  let indicatorsOffset = 0;
+  while (true) {
+    const { data, error } = await supabase
+      .from("indicators")
+      .select("id, target, deadline, code, name, unit, period, quarter")
+      .order("created_at", { ascending: true })
+      .range(indicatorsOffset, indicatorsOffset + 999);
+    if (error) {
+      throw new Error(`Gagal memuat indikator: ${error.message}`);
+    }
+    indicatorData.push(...((data ?? []) as Indicator[]));
+    if (!data?.length || data.length < 1000) break;
+    indicatorsOffset += 1000;
+  }
+
+  const assignmentData: Assignment[] = [];
+  let assignmentsOffset = 0;
+  while (true) {
+    const { data, error } = await supabase
+      .from("indicator_assignments")
+      .select(
+        "id, indicator_id, faculty_id, realization, realization_unit, status",
+      )
+      .order("created_at", { ascending: true })
+      .range(assignmentsOffset, assignmentsOffset + 999);
+    if (error) {
+      throw new Error(`Gagal memuat realisasi indikator: ${error.message}`);
+    }
+    assignmentData.push(...((data ?? []) as Assignment[]));
+    if (!data?.length || data.length < 1000) break;
+    assignmentsOffset += 1000;
+  }
+
   const availableYears = [
     ...new Set(
       indicatorData
@@ -138,28 +160,47 @@ export default async function AdminDashboardPage() {
   }
   const indicatorSummary = indicatorData.flatMap((indicator) => {
     const total = indicatorTotals.get(indicator.id);
-    return total ? [{ indicator, ...total }] : [];
-  });
-  const quarterSummary: IndicatorRealizationGroup[] = ["1", "2", "3", "4", null].flatMap((quarter) => {
-    const items = indicatorSummary
-      .filter(({ indicator }) => indicator.quarter === quarter)
-      .sort((a, b) =>
-        `${a.indicator.code} ${a.indicator.name}`.localeCompare(
-          `${b.indicator.code} ${b.indicator.name}`,
-        ),
-      );
-    return items.length
+    return total
       ? [{
-          quarter,
-          items: items.map(({ indicator, facultyIds, realizationByUnit }) => ({
-            id: indicator.id,
-            name: indicator.name,
-            facultyCount: facultyIds.size,
-            realizationByUnit: [...realizationByUnit.entries()],
-          })),
+          year: getIndicatorYear(indicator.period, indicator.deadline) ?? null,
+          indicator,
+          ...total,
         }]
       : [];
   });
+  const summaryGroups = new Map<string, IndicatorRealizationGroup>();
+  for (const { year, indicator, facultyIds, realizationByUnit } of indicatorSummary) {
+    const key = `${year ?? "unassigned"}|${indicator.quarter ?? "unassigned"}`;
+    const group = summaryGroups.get(key) ?? {
+      year,
+      quarter: indicator.quarter,
+      items: [],
+    };
+    group.items.push({
+      id: indicator.id,
+      name: indicator.name,
+      facultyCount: facultyIds.size,
+      realizationByUnit: [...realizationByUnit.entries()],
+    });
+    summaryGroups.set(key, group);
+  }
+  const quarterOrder = ["1", "2", "3", "4"];
+  const quarterSummary = [...summaryGroups.values()]
+    .map((group) => ({
+      ...group,
+      items: group.items.sort((a, b) => a.name.localeCompare(b.name)),
+    }))
+    .sort((a, b) => {
+      if (a.year !== b.year) {
+        if (a.year == null) return 1;
+        if (b.year == null) return -1;
+        return b.year.localeCompare(a.year);
+      }
+      return (
+        (a.quarter == null ? 4 : quarterOrder.indexOf(a.quarter)) -
+        (b.quarter == null ? 4 : quarterOrder.indexOf(b.quarter))
+      );
+    });
   const pct = (realization: number, target: number | null) =>
     target == null
       ? realization > 0
@@ -307,7 +348,10 @@ export default async function AdminDashboardPage() {
             Belum ada realisasi indikator yang diisi.
           </EmptyDashboardState>
         ) : (
-          <IndicatorRealizationSummary groups={quarterSummary} />
+          <IndicatorRealizationSummary
+            groups={quarterSummary}
+            years={availableYears}
+          />
         )}
       </DashboardPanel>
 

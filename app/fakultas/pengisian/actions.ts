@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeDocumentLink } from "@/lib/document-link";
 
 async function recomputeRealization(assignmentId: string) {
   const supabase = await createClient();
@@ -13,11 +14,26 @@ async function recomputeRealization(assignmentId: string) {
     .select("amount")
     .eq("assignment_id", assignmentId);
 
-  const total = (logs ?? []).reduce((sum, l) => sum + Number(l.amount), 0);
+  const entries = logs ?? [];
+  const total = entries.reduce((sum, l) => sum + Number(l.amount), 0);
+  const hasRealizationData = entries.some((l) => Number(l.amount) !== 0);
+
+  const { data: assignment } = await supabase
+    .from("indicator_assignments")
+    .select("status")
+    .eq("id", assignmentId)
+    .single();
+
+  const update: { realization: number; status?: string } = {
+    realization: total,
+  };
+  if (assignment?.status === "Belum Diisi" || assignment?.status === "Draft") {
+    update.status = hasRealizationData ? "Draft" : "Belum Diisi";
+  }
 
   await supabase
     .from("indicator_assignments")
-    .update({ realization: total })
+    .update(update)
     .eq("id", assignmentId);
 }
 
@@ -101,19 +117,6 @@ export async function addRealization(
 
   await recomputeRealization(assignmentId);
 
-  const { data: assignment } = await supabase
-    .from("indicator_assignments")
-    .select("status")
-    .eq("id", assignmentId)
-    .single();
-
-  if (assignment?.status === "Belum Diisi") {
-    await supabase
-      .from("indicator_assignments")
-      .update({ status: "Draft" })
-      .eq("id", assignmentId);
-  }
-
   revalidatePath(`/fakultas/pengisian/${assignmentId}`);
   revalidatePath("/fakultas/pengisian");
 }
@@ -158,9 +161,18 @@ export async function cancelSubmission(
   assignmentId: string,
 ) {
   const supabase = await createClient();
+  const { data: logs } = await supabase
+    .from("realization_log")
+    .select("amount")
+    .eq("assignment_id", assignmentId);
+  const hasRealizationData = (logs ?? []).some(
+    (log) => Number(log.amount) !== 0,
+  );
+
+  await recomputeRealization(assignmentId);
   const { error } = await supabase
     .from("indicator_assignments")
-    .update({ status: "Draft" })
+    .update({ status: hasRealizationData ? "Draft" : "Belum Diisi" })
     .eq("id", assignmentId)
     .eq("status", "Diajukan");
 
@@ -174,7 +186,7 @@ export async function updateDocumentLink(
   assignmentId: string,
   link: string,
 ) {
-  const documentLink = link.trim();
+  const documentLink = normalizeDocumentLink(link);
   const supabase = await createClient();
   const { error } = await supabase
     .from("indicator_assignments")

@@ -5,10 +5,16 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { notifyAllBiro } from "@/lib/notifications";
+import { normalizeDocumentLink } from "@/lib/document-link";
 
 function optionalNumber(formData: FormData, name: string) {
   const value = String(formData.get(name) ?? "").trim();
   return value === "" ? null : Number(value);
+}
+
+function optionalDocumentLink(formData: FormData, name: string) {
+  const value = String(formData.get(name) ?? "");
+  return normalizeDocumentLink(value);
 }
 
 export async function createProposal(formData: FormData) {
@@ -50,8 +56,8 @@ export async function createProposal(formData: FormData) {
       satuan: (formData.get("satuan") as string) || null,
       harga_satuan: optionalNumber(formData, "harga_satuan"),
       jumlah: optionalNumber(formData, "jumlah"),
-      tor_link: (formData.get("tor_link") as string) || null,
-      rab_link: (formData.get("rab_link") as string) || null,
+      tor_link: optionalDocumentLink(formData, "tor_link"),
+      rab_link: optionalDocumentLink(formData, "rab_link"),
       subkegiatan: null,
       sumber_dana: (formData.get("sumber_dana") as string) || null,
       pengusul_id: session!.user.id,
@@ -93,8 +99,8 @@ export async function updateProposal(id: string, formData: FormData) {
       satuan: (formData.get("satuan") as string) || null,
       harga_satuan: optionalNumber(formData, "harga_satuan"),
       jumlah: optionalNumber(formData, "jumlah"),
-      tor_link: (formData.get("tor_link") as string) || null,
-      rab_link: (formData.get("rab_link") as string) || null,
+      tor_link: optionalDocumentLink(formData, "tor_link"),
+      rab_link: optionalDocumentLink(formData, "rab_link"),
       subkegiatan: null,
       sumber_dana: (formData.get("sumber_dana") as string) || null,
     })

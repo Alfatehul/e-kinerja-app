@@ -10,9 +10,23 @@ async function recomputeRealization(assignmentId: string) {
     .select("amount")
     .eq("assignment_id", assignmentId);
   const total = (logs ?? []).reduce((sum, l) => sum + Number(l.amount), 0);
+  const hasRealizationData = (logs ?? []).some(
+    (log) => Number(log.amount) !== 0,
+  );
+  const { data: assignment } = await supabase
+    .from("indicator_assignments")
+    .select("status")
+    .eq("id", assignmentId)
+    .single();
+  const update: { realization: number; status?: string } = {
+    realization: total,
+  };
+  if (assignment?.status === "Belum Diisi" || assignment?.status === "Draft") {
+    update.status = hasRealizationData ? "Draft" : "Belum Diisi";
+  }
   await supabase
     .from("indicator_assignments")
-    .update({ realization: total })
+    .update(update)
     .eq("id", assignmentId);
 }
 

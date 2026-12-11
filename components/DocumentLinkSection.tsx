@@ -3,6 +3,7 @@
 import { useState } from "react";
 import SubmitButton from "@/components/SubmitButton";
 import { useToast } from "@/components/ToastProvider";
+import { normalizeDocumentLink } from "@/lib/document-link";
 
 type SaveAction = (formData: FormData) => void | Promise<void>;
 type DeleteAction = () => void | Promise<void>;
@@ -21,7 +22,9 @@ export default function DocumentLinkSection({
 
   async function handleSave(formData: FormData) {
     await saveAction(formData);
-    setDocumentLink(String(formData.get("document_link") ?? "").trim() || null);
+    setDocumentLink(
+      normalizeDocumentLink(String(formData.get("document_link") ?? "")),
+    );
     success("Dokumen pendukung berhasil disimpan.");
   }
 
@@ -52,12 +55,12 @@ export default function DocumentLinkSection({
             <input
               id="document-link-target"
               name="document_link"
-              type="url"
-              placeholder="https://drive.google.com/..."
+              type="text"
+              placeholder="https://... atau www..."
               className="form-input"
             />
             <p className="text-xs text-[#849289]">
-              Tautan wajib diisi sebelum submit.
+              Mendukung Google Drive, OneDrive, Dropbox, atau tautan dokumen lain. Tautan wajib diisi sebelum submit.
             </p>
             <SubmitButton
               label="Simpan tautan"

@@ -156,17 +156,23 @@ export default async function EditUsulanPage({
           <input
             id="tor_link"
             name="tor_link"
-            type="url"
+            type="text"
             defaultValue={proposal.tor_link ?? ""}
-            placeholder="https://drive.google.com/..."
+            placeholder="https://... atau www..."
             className="form-input"
           />
+          <p className="mt-2 text-xs text-[#849289]">
+            Mendukung Google Drive, OneDrive, Dropbox, atau tautan dokumen lain.
+          </p>
         </div>
         <div>
           <label htmlFor="rab_link" className="mb-2 block text-sm font-semibold text-[#334A3C]">
             Link Dokumen RAB <span className="font-normal text-[#849289]">(opsional)</span>
           </label>
-          <input id="rab_link" name="rab_link" type="url" defaultValue={proposal.rab_link ?? ""} placeholder="https://drive.google.com/..." className="form-input" />
+          <input id="rab_link" name="rab_link" type="text" defaultValue={proposal.rab_link ?? ""} placeholder="https://... atau www..." className="form-input" />
+          <p className="mt-2 text-xs text-[#849289]">
+            Mendukung Google Drive, OneDrive, Dropbox, atau tautan dokumen lain.
+          </p>
         </div>
         </div>
         <div className="flex flex-col-reverse gap-3 border-t border-[#DCE6DF] bg-[#F8FBF8] px-6 py-4 sm:flex-row sm:justify-end">
