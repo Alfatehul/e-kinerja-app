@@ -2,6 +2,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import StatusBadge from "@/components/StatusBadge";
 import QuarterCardLink from "@/components/QuarterCardLink";
+import { applyIndicatorDisplayOrder } from "@/lib/indicator-display-order";
 
 type Assignment = {
   id: string;
@@ -30,12 +31,14 @@ export default async function FakultasIndikatorPage({
 
   const { data: assignments, error } = await supabase
     .from("indicator_assignments")
-    .select("*, indicators(*)")
+    .select("*, indicators!inner(*)")
     .eq("faculty_id", session!.profile.faculty_id)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .order("created_at", { ascending: true, referencedTable: "indicators" })
+    .order("code", { ascending: true, referencedTable: "indicators" });
 
-  const filteredAssignments = (assignments as Assignment[] | null)?.filter(
-    (assignment) => {
+  const filteredAssignments = applyIndicatorDisplayOrder(
+    (assignments as Assignment[] | null)?.filter((assignment) => {
       const search = q?.toLowerCase().trim();
       const matchesSearch =
         !search ||
@@ -43,7 +46,8 @@ export default async function FakultasIndikatorPage({
       const matchesStatus = !status || assignment.status === status;
       const matchesQuarter = !quarter || assignment.indicators.quarter === quarter;
       return matchesSearch && matchesStatus && matchesQuarter;
-    },
+    }) ?? [],
+    (assignment) => assignment.indicators.name,
   );
 
   const statuses = Array.from(

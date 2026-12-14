@@ -27,8 +27,11 @@ export default async function FacultyReportPage() {
   const [{ data: assignments, error }, { data: faculty }] = await Promise.all([
     supabase
       .from("indicator_assignments")
-        .select("realization, analysis, status, document_link, indicators(code, name, description, period, deadline, quarter, target, unit)")
-      .eq("faculty_id", session!.profile.faculty_id),
+      .select("realization, analysis, status, document_link, indicators!inner(code, name, description, period, deadline, quarter, target, unit)")
+      .eq("faculty_id", session!.profile.faculty_id)
+      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: true, referencedTable: "indicators" })
+      .order("code", { ascending: true, referencedTable: "indicators" }),
     supabase
       .from("faculties")
       .select("name")

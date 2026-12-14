@@ -47,10 +47,46 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
+  useEffect(() => {
+    const rememberPointer = (event: PointerEvent) => {
+      document.documentElement.style.setProperty("--theme-x", `${event.clientX}px`);
+      document.documentElement.style.setProperty("--theme-y", `${event.clientY}px`);
+    };
+    const rememberKeyboard = () => {
+      document.documentElement.style.setProperty("--theme-x", "50vw");
+      document.documentElement.style.setProperty("--theme-y", "36px");
+    };
+
+    window.addEventListener("pointerdown", rememberPointer, { passive: true });
+    window.addEventListener("keydown", rememberKeyboard);
+    return () => {
+      window.removeEventListener("pointerdown", rememberPointer);
+      window.removeEventListener("keydown", rememberKeyboard);
+    };
+  }, []);
+
   const toggleTheme = useCallback(() => {
     const nextTheme = getThemeSnapshot() === "dark" ? "light" : "dark";
-    window.localStorage.setItem(STORAGE_KEY, nextTheme);
-    window.dispatchEvent(new Event(THEME_EVENT));
+
+    const updateTheme = () => {
+      window.localStorage.setItem(STORAGE_KEY, nextTheme);
+      document.documentElement.classList.toggle("dark", nextTheme === "dark");
+      window.dispatchEvent(new Event(THEME_EVENT));
+    };
+
+    const transitionApi = (
+      document as Document & {
+        startViewTransition?: (callback: () => void) => {
+          finished: Promise<void>;
+        };
+      }
+    ).startViewTransition;
+
+    if (transitionApi && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      transitionApi.call(document, updateTheme);
+    } else {
+      updateTheme();
+    }
   }, []);
 
   const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);

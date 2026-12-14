@@ -32,8 +32,11 @@ export default async function AdminReportPage() {
       supabase
         .from("indicator_assignments")
         .select(
-          "realization, realization_unit, document_link, faculties(id, name), indicators(code, name, description, period, deadline, quarter, target, unit)",
-        ),
+          "realization, realization_unit, document_link, faculties(id, name), indicators!inner(code, name, description, period, deadline, quarter, target, unit)",
+        )
+        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: true, referencedTable: "indicators" })
+        .order("code", { ascending: true, referencedTable: "indicators" }),
       supabase.from("faculties").select("id, name").order("name"),
     ],
   );

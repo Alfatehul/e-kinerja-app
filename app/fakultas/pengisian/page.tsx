@@ -6,6 +6,7 @@ import FormModal from "@/components/FormModal";
 import PengisianFilters from "@/components/PengisianFilters";
 import QuarterCardLink from "@/components/QuarterCardLink";
 import { getIndicatorYear } from "@/lib/indicator-period";
+import { applyIndicatorDisplayOrder } from "@/lib/indicator-display-order";
 import PengisianDetailPage from "./[id]/page";
 
 type Assignment = {
@@ -42,9 +43,11 @@ export default async function PengisianPage({
   const supabase = await createClient();
   const { data: assignments, error } = await supabase
     .from("indicator_assignments")
-    .select("*, indicators(*)")
+    .select("*, indicators!inner(*)")
     .eq("faculty_id", session!.profile.faculty_id)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .order("created_at", { ascending: true, referencedTable: "indicators" })
+    .order("code", { ascending: true, referencedTable: "indicators" });
 
   const yearCounts = new Map<string, number>();
   for (const assignment of (assignments as Assignment[] | null) ?? []) {
@@ -64,22 +67,25 @@ export default async function PengisianPage({
   );
   const selectedYear = year && yearCounts.has(year) ? year : "";
 
-  const rows = (assignments as Assignment[] | null)?.filter((assignment) => {
-    const search = q?.toLowerCase().trim();
-    const matchesSearch =
-      !search ||
-      assignment.indicators?.name.toLowerCase().includes(search);
-    const assignmentYear = getIndicatorYear(
-      assignment.indicators?.period ?? null,
-      assignment.indicators?.deadline ?? null,
-    );
-    return (
-      matchesSearch &&
-      (!selectedYear || assignmentYear === selectedYear) &&
-      (!status || assignment.status === status) &&
-      (!quarter || assignment.indicators?.quarter === quarter)
-    );
-  });
+  const rows = applyIndicatorDisplayOrder(
+    (assignments as Assignment[] | null)?.filter((assignment) => {
+      const search = q?.toLowerCase().trim();
+      const matchesSearch =
+        !search ||
+        assignment.indicators?.name.toLowerCase().includes(search);
+      const assignmentYear = getIndicatorYear(
+        assignment.indicators?.period ?? null,
+        assignment.indicators?.deadline ?? null,
+      );
+      return (
+        matchesSearch &&
+        (!selectedYear || assignmentYear === selectedYear) &&
+        (!status || assignment.status === status) &&
+        (!quarter || assignment.indicators?.quarter === quarter)
+      );
+    }) ?? [],
+    (assignment) => assignment.indicators?.name,
+  );
   const statuses = Array.from(
     new Set((assignments ?? []).map((item) => item.status)),
   ).sort();

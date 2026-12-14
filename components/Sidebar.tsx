@@ -302,14 +302,10 @@ export default function Sidebar({
           : "-translate-x-full md:w-0 md:overflow-hidden"
       }`}
     >
-      <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[#B9D7C1]/45 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-16 -left-20 h-48 w-48 rounded-full bg-[#E7D6A8]/45 blur-3xl" />
-
       {/* BRANDING */}
       <div className="relative border-b border-[#D4E3D8] px-5 pb-5 pt-6 whitespace-nowrap">
         <div className="flex items-center gap-3">
-          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#F2DFA9] via-[#D7B96C] to-[#B28A3D] shadow-md shadow-[#9D7B39]/20">
-            <div className="absolute inset-[3px] rounded-[13px] border border-white/55" />
+          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#DCEBFF] shadow-md">
             <Image
               src="/logo uin.svg"
               alt="Logo UIN Ar-Raniry"
@@ -382,7 +378,7 @@ export default function Sidebar({
                   }`}
                 >
                   {active && (
-                    <span className="absolute -left-3 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-[#C49A45]" />
+                    <span className="absolute -left-3 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-[#60A5FA]" />
                   )}
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center">
                     {(() => {
@@ -391,7 +387,7 @@ export default function Sidebar({
                       return Icon ? (
                         <Icon
                           aria-hidden="true"
-                          className={`h-5 w-5 transition-transform group-hover:scale-110 ${active ? "text-[#B28638]" : ""}`}
+                          className={`h-5 w-5 transition-transform group-hover:scale-110 ${active ? "text-[#60A5FA]" : ""}`}
                         />
                       ) : null;
                     })()}

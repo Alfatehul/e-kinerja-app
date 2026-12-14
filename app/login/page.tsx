@@ -19,6 +19,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import ThemeToggle from "@/components/ThemeToggle";
+import LoginCometCursor from "@/components/LoginCometCursor";
 
 const LoginVisual = dynamic(() => import("@/components/LoginVisual"), {
   ssr: false,
@@ -34,6 +36,14 @@ type Ripple = {
   x: number;
   y: number;
 };
+
+const LOGIN_STARS = [
+  [5, 11], [12, 72], [18, 38], [24, 91], [29, 19], [34, 57],
+  [39, 82], [44, 27], [49, 66], [54, 9], [59, 43], [64, 87],
+  [69, 24], [74, 61], [79, 14], [84, 78], [89, 36], [95, 55],
+  [8, 48], [16, 86], [27, 47], [36, 7], [47, 94], [57, 30],
+  [67, 72], [77, 89], [87, 9], [92, 95], [3, 92], [51, 52],
+] as const;
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -129,7 +139,25 @@ export default function LoginPage() {
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#eef7f1] text-[#173229]">
+      <div className="absolute right-5 top-5 z-30 sm:right-8 sm:top-8">
+        <ThemeToggle />
+      </div>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_12%,rgba(180,220,196,.50),transparent_28%),radial-gradient(circle_at_42%_82%,rgba(210,232,190,.34),transparent_32%),linear-gradient(135deg,#edf6f0_0%,#f8fbf9_48%,#edf5f0_100%)]" />
+      <div className="login-starfield" aria-hidden="true">
+        {LOGIN_STARS.map(([x, y], index) => (
+          <span
+            key={`${x}-${y}`}
+            className="login-star"
+            style={{
+              left: `${x}%`,
+              top: `${y}%`,
+              animationDelay: `${(index % 7) * -0.8}s`,
+              animationDuration: `${4 + (index % 5)}s`,
+            }}
+          />
+        ))}
+      </div>
+      <LoginCometCursor />
       <motion.div
         aria-hidden="true"
         animate={

@@ -9,6 +9,7 @@ import QuarterCardLink from "@/components/QuarterCardLink";
 import TambahIndikatorPage from "./tambah/page";
 import EditIndikatorPage from "./[id]/edit/page";
 import { getIndicatorYear } from "@/lib/indicator-period";
+import { applyIndicatorDisplayOrder } from "@/lib/indicator-display-order";
 
 export default async function IndikatorListPage({
   searchParams,
@@ -39,6 +40,7 @@ export default async function IndikatorListPage({
       .from("indicators")
       .select("*")
       .order("created_at", { ascending: true })
+      .order("code", { ascending: true })
       .range(indicatorsOffset, indicatorsOffset + 999);
     if (q) indicatorsQuery = indicatorsQuery.or(`code.ilike.%${q}%,name.ilike.%${q}%`);
     const { data, error } = await indicatorsQuery;
@@ -97,11 +99,15 @@ export default async function IndikatorListPage({
     indicatorIds.add(assignment.indicator_id);
     indicatorsByFaculty.set(assignment.faculty_id, indicatorIds);
   }
-  const filteredIndicators = faculty
+  const matchingIndicators = faculty
     ? quarterIndicators.filter((indicator) =>
         indicatorsByFaculty.get(faculty)?.has(indicator.id),
       )
     : quarterIndicators;
+  const filteredIndicators = applyIndicatorDisplayOrder(
+    matchingIndicators,
+    (indicator) => indicator.name,
+  );
   const selectedFaculty = (faculties ?? []).find((item) => item.id === faculty);
 
   return (

@@ -14,7 +14,7 @@ export default function ThemeToggle() {
       aria-label={isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
       aria-pressed={isDark}
       title={isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-      className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#DCE6DF] bg-[#F8FBF8] px-3 text-xs font-semibold text-[#334A3C] shadow-sm transition hover:border-[#B9D7C1] hover:bg-[#EAF3ED] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-emerald-600 dark:hover:bg-slate-700"
+      className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#DCE6DF] bg-[#F8FBF8] px-3 text-xs font-semibold text-[#334A3C] shadow-sm transition hover:border-[#B9D7C1] hover:bg-[#EAF3ED] dark:border-[#334965] dark:bg-[#16243a] dark:text-[#eaf2ff] dark:hover:border-[#60a5fa] dark:hover:bg-[#1d3150]"
     >
       {isDark ? (
         <>

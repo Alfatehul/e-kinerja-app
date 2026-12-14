@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx-js-style";
+import { applyIndicatorDisplayOrder } from "@/lib/indicator-display-order";
 
 export type IndicatorReportRow = {
   name: string;
@@ -84,13 +85,16 @@ export default function IndicatorReport({
   );
   const filteredRows = useMemo(
     () =>
-      rows.filter(
+      applyIndicatorDisplayOrder(
+        rows.filter(
         (row) =>
           (year === "all" || row.year === year) &&
           (quarter === "all" || row.quarter === quarter) &&
           (!canFilterFaculty ||
             faculty === "all" ||
             row.facultyName === faculty),
+        ),
+        (row) => row.name,
       ),
     [canFilterFaculty, faculty, quarter, rows, year],
   );

@@ -135,12 +135,15 @@ export async function createFacultyUnit(formData: FormData) {
     throw new Error(`Gagal membuat akun admin: ${createUserError.message}`);
   }
 
-  const { error: profileError } = await adminClient.from("profiles").insert({
-    id: createdUser.user.id,
-    full_name: adminName,
-    role: "admin_fakultas",
-    faculty_id: faculty.id,
-  });
+  const { error: profileError } = await adminClient.from("profiles").upsert(
+    {
+      id: createdUser.user.id,
+      full_name: adminName,
+      role: "admin_fakultas",
+      faculty_id: faculty.id,
+    },
+    { onConflict: "id" },
+  );
   if (profileError) {
     const { error: deleteUserError } = await adminClient.auth.admin.deleteUser(
       createdUser.user.id,

@@ -5,6 +5,7 @@ import { Float, Sparkles, useTexture } from "@react-three/drei";
 import { Suspense, useMemo, useRef, useState } from "react";
 import type { Group } from "three";
 import { motion } from "framer-motion";
+import { useTheme } from "@/components/ThemeProvider";
 
 function LogoEmblem({ reducedMotion }: { reducedMotion: boolean }) {
   const group = useRef<Group>(null);
@@ -70,7 +71,13 @@ function LogoEmblem({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
-function Scene({ reducedMotion }: { reducedMotion: boolean }) {
+function Scene({
+  reducedMotion,
+  darkMode,
+}: {
+  reducedMotion: boolean;
+  darkMode: boolean;
+}) {
   return (
     <>
       <ambientLight intensity={1.1} />
@@ -81,18 +88,20 @@ function Scene({ reducedMotion }: { reducedMotion: boolean }) {
         <LogoEmblem reducedMotion={reducedMotion} />
       </Suspense>
       <Sparkles
-        count={reducedMotion ? 18 : 42}
+        count={reducedMotion ? (darkMode ? 48 : 18) : darkMode ? 110 : 42}
         scale={[6.5, 5.5, 4]}
-        size={1.35}
-        speed={reducedMotion ? 0 : 0.22}
-        color="#99caaa"
-        opacity={0.72}
+        size={darkMode ? 2.2 : 1.35}
+        speed={reducedMotion ? 0 : darkMode ? 0.8 : 0.22}
+        color={darkMode ? "#bfdbfe" : "#99caaa"}
+        opacity={darkMode ? 1 : 0.72}
       />
     </>
   );
 }
 
 export default function LoginVisual() {
+  const { theme } = useTheme();
+  const darkMode = theme === "dark";
   const [webGlAvailable] = useState(() => {
     if (typeof document === "undefined") return true;
     try {
@@ -123,7 +132,7 @@ export default function LoginVisual() {
             gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
             camera={{ position: [0, 0, 7], fov: 38 }}
           >
-            <Scene reducedMotion={reducedMotion} />
+            <Scene reducedMotion={reducedMotion} darkMode={darkMode} />
           </Canvas>
         </div>
       ) : (
