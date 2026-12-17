@@ -28,6 +28,7 @@ const statusGroups = [
   },
 ];
 const fixedYears = ["2025", "2026", "2027", "2028", "2029"];
+const assignmentPageSize = 1000;
 const quarters = [
   { value: "1", label: "Triwulan I", months: "Januari – Maret", color: "bg-[#EEF5F0] text-[#527160]" },
   { value: "2", label: "Triwulan II", months: "April – Juni", color: "bg-[#F5F2E9] text-[#806F43]" },
@@ -67,13 +68,43 @@ export default async function MonitoringPage({
   const query = q?.trim() ?? "";
   const selectedGroup = statusGroups.find((item) => item.value === group);
   const supabase = await createClient();
-  const { data: assignments, error } = await supabase
-    .from("indicator_assignments")
-    .select("*, indicators!inner(*), faculties!inner(*)")
-    .order("created_at", { ascending: true });
-  const rows = (assignments ?? []) as MonitoringAssignment[];
+  const statusCounts = await Promise.all(
+    statusGroups.map(async (item) => {
+      const { count, error } = await supabase
+        .from("indicator_assignments")
+        .select("id", { count: "exact", head: true })
+        .eq("status", item.status);
+      return { value: item.value, count: count ?? 0, error };
+    }),
+  );
+  const countError = statusCounts.find((item) => item.error)?.error ?? null;
+  const countsByGroup = new Map(
+    statusCounts.map((item) => [item.value, item.count]),
+  );
+
+  const rows: MonitoringAssignment[] = [];
+  let queryError: Error | null = null;
+  if (selectedGroup) {
+    for (let offset = 0; ; offset += assignmentPageSize) {
+      const { data, error } = await supabase
+        .from("indicator_assignments")
+        .select("*, indicators!inner(*), faculties!inner(*)")
+        .eq("status", selectedGroup.status)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(offset, offset + assignmentPageSize - 1);
+      if (error) {
+        queryError = error;
+        break;
+      }
+
+      const page = (data ?? []) as MonitoringAssignment[];
+      rows.push(...page);
+      if (page.length < assignmentPageSize) break;
+    }
+  }
   const groupRows = selectedGroup
-    ? rows.filter((assignment) => assignment.status === selectedGroup.status)
+    ? rows
     : [];
   const yearCounts = new Map<string, number>();
   for (const assignment of groupRows) {
@@ -150,9 +181,9 @@ export default async function MonitoringPage({
         </p>
       </div>
 
-      {(error) && (
+      {(queryError || countError) && (
         <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          Error: {error.message}
+          Error: {(queryError ?? countError)?.message}
         </p>
       )}
 
@@ -207,9 +238,7 @@ export default async function MonitoringPage({
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {statusGroups.map((item) => {
-              const count = rows.filter(
-                (assignment) => assignment.status === item.status,
-              ).length;
+              const count = countsByGroup.get(item.value) ?? 0;
               return (
                 <QuarterCardLink
                   key={item.value}
