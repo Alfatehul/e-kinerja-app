@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { verifyAssignment } from "../actions";
+import { cancelVerification, verifyAssignment } from "../actions";
 import StatusBadge from "@/components/StatusBadge";
 import SubmitButton from "@/components/SubmitButton";
+import ConfirmActionButton from "@/components/ConfirmActionButton";
 
 function formatDate(value: string | null) {
   if (!value) return "-";
@@ -43,6 +44,9 @@ export default async function MonitoringDetailPage({
     : assignment.faculties;
   const target = indicator?.target == null ? null : Number(indicator.target);
   const realization = Number(assignment.realization ?? 0);
+  const documentLink = assignment.document_link?.trim() ?? "";
+  const canOpenDocument =
+    /^https?:\/\//i.test(documentLink);
   const pct =
     target == null
       ? realization > 0
@@ -62,7 +66,13 @@ export default async function MonitoringDetailPage({
     await verifyAssignment(id, "reject", String(formData.get("note") ?? ""));
   }
 
+  async function cancel() {
+    "use server";
+    await cancelVerification(id);
+  }
+
   const canReview = assignment.status === "Diajukan";
+  const canCancelVerification = assignment.status === "Diverifikasi";
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
@@ -116,6 +126,37 @@ export default async function MonitoringDetailPage({
             <div className="mt-3 flex justify-between text-xs text-[#849289]"><span>0</span><span>{target ?? "-"} {indicator?.unit ?? ""}</span></div>
           </section>
 
+          <section className="rounded-2xl border border-[#DCE6DF] bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-sm font-bold text-[#34463B]">Analisis</h2>
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#64736A]">
+              {assignment.analysis?.trim() || "Belum ada analisis."}
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-[#DCE6DF] bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-sm font-bold text-[#34463B]">
+              Dokumen pendukung
+            </h2>
+            {documentLink && canOpenDocument ? (
+              <a
+                href={documentLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex break-all text-sm font-semibold text-[#0B5B35] underline underline-offset-2 hover:text-[#073B25]"
+              >
+                {documentLink}
+              </a>
+            ) : documentLink ? (
+              <p className="mt-2 break-all text-sm text-[#64736A]">
+                {documentLink}
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-[#849289]">
+                Belum ada dokumen pendukung.
+              </p>
+            )}
+          </section>
+
           {assignment.status === "Ditolak" && assignment.note && (
             <section className="rounded-2xl border border-[#E8C9C5] bg-[#FFF7F6] p-5 text-sm text-[#86615D]">
               <p className="font-bold">Catatan penolakan sebelumnya</p>
@@ -157,6 +198,26 @@ export default async function MonitoringDetailPage({
               <form action={approve} className="mt-5"><SubmitButton label="Setujui & verifikasi" loadingLabel="Memverifikasi..." className="w-full px-4 py-3" /></form>
               <div className="my-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider text-[#A0AAA3]"><span className="h-px flex-1 bg-[#E5EEE8]" />atau<span className="h-px flex-1 bg-[#E5EEE8]" /></div>
               <form action={reject} className="space-y-3"><textarea name="note" required placeholder="Tuliskan alasan penolakan..." className="min-h-24 w-full resize-y rounded-xl border border-[#DCE6DF] px-3 py-2.5 text-sm outline-none focus:border-[#C49A45]" /><SubmitButton label="Tolak submit" loadingLabel="Memproses penolakan..." variant="secondary" className="w-full border-[#D9B4AF] bg-[#FFF7F6] px-4 py-3 text-[#86615D] hover:bg-[#FBEDEA]" /></form>
+            </section>
+          ) : canCancelVerification ? (
+            <section className="rounded-2xl border border-[#DCE6DF] bg-[#F8FBF8] p-5">
+              <p className="text-sm font-bold text-[#34463B]">Verifikasi selesai</p>
+              <p className="mt-2 text-sm leading-6 text-[#64736A]">
+                Jika dibatalkan, status kembali menjadi <strong>Draft</strong> dan fakultas perlu mengajukan ulang.
+              </p>
+              <div className="mt-4">
+                <ConfirmActionButton
+                  onConfirm={cancel}
+                  message="Status indikator akan dikembalikan ke Draft dan fakultas perlu mengajukan ulang. Lanjutkan?"
+                  className="w-full rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
+                  buttonLabel="Batalkan verifikasi"
+                  dialogTitle="Konfirmasi pembatalan verifikasi"
+                  confirmLabel="Ya, batalkan"
+                  loadingLabel="Membatalkan..."
+                  successMessage="Verifikasi berhasil dibatalkan."
+                  successTitle="Verifikasi dibatalkan"
+                />
+              </div>
             </section>
           ) : (
             <section className="rounded-2xl border border-[#DCE6DF] bg-[#F8FBF8] p-5"><p className="text-sm font-bold text-[#34463B]">Verifikasi selesai</p><p className="mt-2 text-sm leading-6 text-[#64736A]">Data ini sudah diproses dengan status <strong>{assignment.status}</strong>.</p></section>

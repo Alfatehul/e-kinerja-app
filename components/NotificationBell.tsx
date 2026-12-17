@@ -23,7 +23,9 @@ type Feedback = {
 };
 
 function getNotificationText(text: string) {
-  return text.replace(/ \[\[helpdesk-thread:[0-9a-f-]{36}\]\]$/, "");
+  return text
+    .replace(/ \[\[helpdesk-thread:[0-9a-f-]{36}\]\]$/, "")
+    .replace(/ \[\[indicator-assignment:[0-9a-f-]{36}\]\]$/, "");
 }
 
 export default function NotificationBell({
@@ -282,7 +284,16 @@ export default function NotificationBell({
                 >
                   <button
                     type="button"
-                    onClick={() => !notification.read && void markRead(notification.id)}
+                    onClick={() => {
+                      if (!notification.read) void markRead(notification.id);
+                      const assignmentMatch = notification.text.match(
+                        / \[\[indicator-assignment:([0-9a-f-]{36})\]\]$/i,
+                      );
+                      if (assignmentMatch) {
+                        setOpen(false);
+                        router.push(`/fakultas/pengisian/${assignmentMatch[1]}`);
+                      }
+                    }}
                     className="min-w-0 flex-1 text-left"
                   >
                     <p className="text-sm font-semibold text-[#1B2A4B]">{getNotificationText(notification.text)}</p>

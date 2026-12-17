@@ -6,6 +6,14 @@ import { createClient } from "@/lib/supabase/server";
 
 const descriptions = new Map<string, string>([
   [
+    "Jumlah dosen yang berkegiatan tridarma di QS100 berdasarkan bidang ilmu",
+    "Dosen yang berkegiatan tridarma di kampus luar negeri yang termasuk kampus QS100",
+  ],
+  [
+    "Jumlah dosen yang berkegiatan tridarma di QS100 berdasarkan bidang ilmu (QS100 by subject)",
+    "Dosen yang berkegiatan tridarma di kampus luar negeri yang termasuk kampus QS100",
+  ],
+  [
     "Jumlah dosen bersertifikat",
     "Dosen yang telah memperoleh sertifikasi kompetensi sebagai bukti peningkatan keterampilan, pengetahuan, atau keahlian sesuai bidang keahliannya. Sertifikasi ini dapat berupa sertifikat pelatihan, uji kompetensi, atau program pengembangan profesional lainnya yang diakui secara nasional/internasional.",
   ],
