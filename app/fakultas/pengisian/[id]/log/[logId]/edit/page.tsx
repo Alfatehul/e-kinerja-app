@@ -45,9 +45,28 @@ export default async function EditLogPage({
     .single();
   if (!log) notFound();
 
+  const { data: assignment } = await supabase
+    .from("indicator_assignments")
+    .select("realization_unit, indicators(unit)")
+    .eq("id", id)
+    .single();
+  const indicator = Array.isArray(assignment?.indicators)
+    ? assignment.indicators[0]
+    : assignment?.indicators;
+  const realizationUnit =
+    indicator?.unit?.trim().toUpperCase() === "KS"
+      ? "Kerja Sama"
+      : assignment?.realization_unit?.trim() || indicator?.unit?.trim() || "";
+
   async function updateLog(formData: FormData) {
     "use server";
     const supabase = await createClient();
+    const realizationUnit = String(
+      formData.get("realization_unit") ?? "",
+    ).trim();
+    if (!realizationUnit) {
+      throw new Error("Satuan realisasi wajib diisi.");
+    }
     const { error } = await supabase
       .from("realization_log")
       .update({
@@ -57,6 +76,12 @@ export default async function EditLogPage({
       .eq("id", logId);
 
     if (error) throw new Error(error.message);
+
+    const { error: unitError } = await supabase
+      .from("indicator_assignments")
+      .update({ realization_unit: realizationUnit })
+      .eq("id", id);
+    if (unitError) throw new Error(unitError.message);
 
     await recomputeRealization(id);
     revalidatePath(`/fakultas/pengisian/${id}`);
@@ -72,6 +97,7 @@ export default async function EditLogPage({
         action={updateLog}
         amount={log.amount}
         date={log.date}
+        unit={realizationUnit}
       />
     </div>
   );

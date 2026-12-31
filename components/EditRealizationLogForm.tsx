@@ -5,14 +5,42 @@ import { useToast } from "@/components/ToastProvider";
 
 type UpdateAction = (formData: FormData) => void | Promise<void>;
 
+const realizationUnits = [
+  "tahun",
+  "orang",
+  "OB",
+  "OLT",
+  "OH",
+  "LS",
+  "paket",
+  "meter",
+  "unit",
+  "OM",
+  "SKS",
+  "TM",
+  "buah",
+  "semester",
+  "prodi",
+  "bulan",
+  "artikel",
+  "index",
+  "Nilai",
+  "Rp.",
+  "Kerja Sama",
+  "judul",
+  "%",
+];
+
 export default function EditRealizationLogForm({
   action,
   amount,
   date,
+  unit,
 }: {
   action: UpdateAction;
   amount: number;
   date: string;
+  unit: string;
 }) {
   const { success } = useToast();
 
@@ -46,6 +74,26 @@ export default function EditRealizationLogForm({
           defaultValue={date}
           className="w-full rounded-md border border-[#E1DDCF] p-2 text-sm"
         />
+      </div>
+      <div>
+        <label className="mb-1 block text-sm font-semibold">
+          Satuan realisasi
+        </label>
+        <select
+          name="realization_unit"
+          required
+          defaultValue={unit}
+          className="w-full rounded-md border border-[#E1DDCF] p-2 text-sm"
+        >
+          {unit && !realizationUnits.includes(unit) && (
+            <option value={unit}>{unit}</option>
+          )}
+          {realizationUnits.map((realizationUnit) => (
+            <option key={realizationUnit} value={realizationUnit}>
+              {realizationUnit}
+            </option>
+          ))}
+        </select>
       </div>
       <SubmitButton
         label="Simpan Perubahan"

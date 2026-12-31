@@ -31,7 +31,7 @@ const descriptions = new Map<string, string>([
   ],
   [
     "Nilai Skor Rata-Rata Akreditasi Program Studi",
-    "Nilai skor rata-rata akreditasi program studi adalah nilai rata-rata dari seluruh program studi aktif pada periode penilaian tertentu, yang mencerminkan pencapaian standar mutu pendidikan tinggi",
+    "Nilai skor rata-rata akreditasi program studi adalah nilai rata-rata dari seluruh program studi aktif pada periode penilaian tertentu, yang mencerminkan pencapaian standar mutu pendidikan tinggi (tidak termasuk prodi profesi)",
   ],
   [
     "Jumlah Program Studi Baru",

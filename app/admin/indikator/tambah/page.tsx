@@ -26,7 +26,7 @@ const units = [
   "Rasio",
   "Prodi",
   "bulan",
-  "KS",
+  "Kerja Sama",
   "Jumlah",
   "publikasi",
   "karya tulis",

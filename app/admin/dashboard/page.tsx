@@ -125,6 +125,12 @@ export default async function AdminDashboardPage() {
     ),
   ].sort((a, b) => b.localeCompare(a));
   const facultyDirectory = (dashboardFaculties ?? []) as DashboardFaculty[];
+  const facultyCodeById = new Map(
+    facultyDirectory.map((faculty) => [faculty.id, faculty.code]),
+  );
+  const facultyNameById = new Map(
+    facultyDirectory.map((faculty) => [faculty.id, faculty.name]),
+  );
   const facultyIndicatorAssignments = (dashboardAssignments ?? []).map(
     (assignment) => ({
       ...assignment,
@@ -149,7 +155,16 @@ export default async function AdminDashboardPage() {
       facultyIds: new Set<string>(),
       realizationByUnit: new Map<string, number>(),
     };
-    const unit = assignment.realization_unit?.trim() || indicator.unit || "";
+    const baseUnit = assignment.realization_unit?.trim() || indicator.unit || "";
+    const isLpm =
+      indicator.name.trim().toLowerCase() === "jumlah dosen bersertifikat" &&
+      [
+        facultyCodeById.get(assignment.faculty_id),
+        facultyNameById.get(assignment.faculty_id),
+      ].some((value) => value?.trim().toUpperCase() === "LPM");
+    const unit = isLpm
+      ? `${baseUnit}${baseUnit ? " " : ""}(LPM)`
+      : baseUnit;
     total.facultyIds.add(assignment.faculty_id);
     total.realizationByUnit.set(
       unit,

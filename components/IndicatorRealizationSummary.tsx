@@ -46,11 +46,39 @@ export default function IndicatorRealizationSummary({
   );
 
   function formatRealization(item: IndicatorRealizationGroup["items"][number]) {
+    if (item.name.trim().toLowerCase() === "jumlah dosen bersertifikat") {
+      const lpmEntries = item.realizationByUnit.filter(([unit]) =>
+        unit.includes("(LPM)"),
+      );
+      const otherEntries = item.realizationByUnit.filter(
+        ([unit]) => !unit.includes("(LPM)"),
+      );
+      const lpmValue = lpmEntries.reduce(
+        (total, [, value]) => total + value,
+        0,
+      );
+      const otherValue = otherEntries.reduce(
+        (total, [, value]) => total + value,
+        0,
+      );
+      const unit =
+        lpmEntries[0]?.[0].replace(/\s*\(LPM\)$/, "") ||
+        otherEntries[0]?.[0] ||
+        "";
+      const formatValue = (value: number) =>
+        `${new Intl.NumberFormat("id-ID").format(value)}${unit ? ` ${unit}` : ""}`;
+
+      return `Total: ${formatValue(lpmValue + otherValue)} · LPM: ${formatValue(lpmValue)} · Selain LPM: ${formatValue(otherValue)}`;
+    }
+
     return item.realizationByUnit
-      .map(
-        ([unit, value]) =>
-          `${new Intl.NumberFormat("id-ID").format(value)}${unit ? ` ${unit}` : ""}`,
-      )
+      .map(([unit, value]) => {
+        const formattedValue = new Intl.NumberFormat("id-ID").format(value);
+        if (unit.endsWith("(LPM)")) {
+          return `LPM: ${formattedValue} ${unit.replace(/\s*\(LPM\)$/, "")}`.trim();
+        }
+        return `${formattedValue}${unit ? ` ${unit}` : ""}`;
+      })
       .join(" + ");
   }
 

@@ -38,6 +38,7 @@ const realizationUnits = [
   "index",
   "Nilai",
   "Rp.",
+  "Kerja Sama",
   "judul",
   "%",
 ];
@@ -70,6 +71,13 @@ export default async function PengisianDetailPage({
     .single();
 
   if (!assignment) notFound();
+
+  const preferredRealizationUnit =
+    assignment.indicators.unit?.trim().toUpperCase() === "KS"
+      ? "Kerja Sama"
+      : assignment.realization_unit?.trim() ||
+        assignment.indicators.unit?.trim() ||
+        "";
 
   const { data: logs } = await supabase
     .from("realization_log")
@@ -165,7 +173,7 @@ export default async function PengisianDetailPage({
           <p className="text-xs font-semibold text-[#64736A] sm:text-sm">Realisasi</p>
           <p className="mt-1.5 break-words text-base font-bold leading-snug text-[#0B5B35] sm:text-lg">
             {assignment.realization ?? 0}{" "}
-            <span className="text-xs font-semibold text-[#527160] sm:text-sm">{assignment.realization_unit ?? assignment.indicators.unit ?? ""}</span>
+            <span className="text-xs font-semibold text-[#527160] sm:text-sm">{preferredRealizationUnit}</span>
           </p>
         </div>
         <div className="min-w-0 rounded-xl border border-[#DCE6DF] bg-white p-3 sm:rounded-2xl sm:p-4">
@@ -212,16 +220,16 @@ export default async function PengisianDetailPage({
               <select
                 name="realization_unit"
                 required
-                defaultValue={assignment.realization_unit ?? assignment.indicators.unit ?? ""}
+                defaultValue={preferredRealizationUnit}
                 className="form-input"
               >
                 <option value="" disabled>
                   Pilih satuan
                 </option>
-                {assignment.realization_unit &&
-                  !realizationUnits.includes(assignment.realization_unit) && (
-                    <option value={assignment.realization_unit}>
-                      {assignment.realization_unit}
+                {preferredRealizationUnit &&
+                  !realizationUnits.includes(preferredRealizationUnit) && (
+                    <option value={preferredRealizationUnit}>
+                      {preferredRealizationUnit}
                     </option>
                     )}
                 {realizationUnits.map((unit) => (
