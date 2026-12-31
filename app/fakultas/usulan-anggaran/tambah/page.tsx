@@ -1,8 +1,21 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { createProposal } from "../actions";
 import SubmitButton from "@/components/SubmitButton";
+import { PROGRAM_DETAILS, PROGRAM_OPTIONS, type ProposalProgram } from "@/lib/budget-proposal-options";
 
 export default function TambahUsulanPage() {
+  const [step, setStep] = useState(0);
+  const [year, setYear] = useState("");
+  const [program, setProgram] = useState<ProposalProgram | "">("");
+  const [sasaranProgram, setSasaranProgram] = useState("");
+  const [sasaranKegiatan, setSasaranKegiatan] = useState("");
+  const [kegiatan, setKegiatan] = useState("");
+
+  const programDetails = program ? PROGRAM_DETAILS[program] : null;
+
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-6">
@@ -22,29 +35,133 @@ export default function TambahUsulanPage() {
         className="flex flex-col gap-6 rounded-2xl border border-[#DCE6DF] bg-white p-5 shadow-sm sm:p-7"
       >
         <div className="border-b border-[#EDF2EE] pb-5">
-          <h2 className="text-base font-bold text-[#17231D]">Informasi dasar</h2>
-          <p className="mt-1 text-xs text-[#849289]">Identitas utama usulan dan program yang diajukan.</p>
+          <h2 className="text-base font-bold text-[#17231D]">
+            {step < 5 ? `Langkah ${step + 1} dari 5` : "Rincian kebutuhan"}
+          </h2>
+          <p className="mt-1 text-xs text-[#849289]">
+            Lengkapi tahun dan klasifikasi program secara berurutan.
+          </p>
         </div>
-        <div>
-          <label htmlFor="year" className="mb-2 block text-sm font-semibold text-[#334A3C]">Tahun Anggaran</label>
-          <input
-            id="year"
-            name="year"
-            defaultValue="2026"
-            required
-            className="form-input"
-          />
-        </div>
-        <div>
-          <label htmlFor="program" className="mb-2 block text-sm font-semibold text-[#334A3C]">Program</label>
-          <input
-            id="program"
-            name="program"
-            required
-            placeholder="Nama program"
-            className="form-input"
-          />
-        </div>
+        {step === 0 && (
+          <div>
+            <label htmlFor="year-step" className="mb-2 block text-sm font-semibold text-[#334A3C]">Tahun Anggaran</label>
+            <input
+              id="year-step"
+              type="number"
+              min="1900"
+              max="9999"
+              step="1"
+              value={year}
+              onChange={(event) => setYear(event.target.value)}
+              required
+              className="form-input"
+            />
+          </div>
+        )}
+        {step === 1 && (
+          <div>
+            <label htmlFor="program-step" className="mb-2 block text-sm font-semibold text-[#334A3C]">Nama Program</label>
+            <select
+              id="program-step"
+              value={program}
+              onChange={(event) => {
+                setProgram(event.target.value as ProposalProgram | "");
+                setSasaranProgram("");
+                setSasaranKegiatan("");
+                setKegiatan("");
+              }}
+              className="form-input"
+            >
+              <option value="">Pilih program</option>
+              {PROGRAM_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+          </div>
+        )}
+        {step === 2 && programDetails && (
+          <div>
+            <label htmlFor="sasaran-program-step" className="mb-2 block text-sm font-semibold text-[#334A3C]">Sasaran Program</label>
+            <select
+              id="sasaran-program-step"
+              value={sasaranProgram}
+              onChange={(event) => setSasaranProgram(event.target.value)}
+              className="form-input"
+            >
+              <option value="">Pilih sasaran program</option>
+              {programDetails.sasaranProgram.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+          </div>
+        )}
+        {step === 3 && programDetails && (
+          <div>
+            <label htmlFor="sasaran-kegiatan-step" className="mb-2 block text-sm font-semibold text-[#334A3C]">Sasaran Kegiatan</label>
+            <select
+              id="sasaran-kegiatan-step"
+              value={sasaranKegiatan}
+              onChange={(event) => setSasaranKegiatan(event.target.value)}
+              className="form-input"
+            >
+              <option value="">Pilih sasaran kegiatan</option>
+              <option value={programDetails.sasaranKegiatan}>{programDetails.sasaranKegiatan}</option>
+            </select>
+          </div>
+        )}
+        {step === 4 && programDetails && (
+          <div>
+            <label htmlFor="kegiatan-step" className="mb-2 block text-sm font-semibold text-[#334A3C]">Nama Kegiatan</label>
+            <select
+              id="kegiatan-step"
+              value={kegiatan}
+              onChange={(event) => setKegiatan(event.target.value)}
+              className="form-input"
+            >
+              <option value="">Pilih nama kegiatan</option>
+              <option value={programDetails.kegiatan}>{programDetails.kegiatan}</option>
+            </select>
+          </div>
+        )}
+        {step < 5 ? (
+          <div className="flex justify-between gap-3 border-t border-[#EDF2EE] pt-5">
+            <button
+              type="button"
+              onClick={() => setStep((current) => current - 1)}
+              disabled={step === 0}
+              className="rounded-xl border border-[#DCE6DF] px-5 py-3 text-sm font-semibold text-[#64736A] transition hover:bg-[#F5F8F5] disabled:invisible"
+            >
+              Kembali
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep((current) => current + 1)}
+              disabled={
+                (step === 0 && !/^\d{4}$/.test(year)) ||
+                (step === 1 && !program) ||
+                (step === 2 && !sasaranProgram) ||
+                (step === 3 && !sasaranKegiatan) ||
+                (step === 4 && !kegiatan)
+              }
+              className="rounded-xl bg-[#0B5B35] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#08472A] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Berikutnya
+            </button>
+          </div>
+        ) : (
+          <div className="flex justify-start border-t border-[#EDF2EE] pt-5">
+            <button
+              type="button"
+              onClick={() => setStep(4)}
+              className="rounded-xl border border-[#DCE6DF] px-5 py-3 text-sm font-semibold text-[#64736A] transition hover:bg-[#F5F8F5]"
+            >
+              Kembali
+            </button>
+          </div>
+        )}
+        {step === 5 && (
+          <>
+        <input type="hidden" name="year" value={year} />
+        <input type="hidden" name="program" value={program} />
+        <input type="hidden" name="sasaran_program" value={sasaranProgram} />
+        <input type="hidden" name="sasaran_kegiatan" value={sasaranKegiatan} />
+        <input type="hidden" name="kegiatan" value={kegiatan} />
         <div className="border-t border-[#EDF2EE] pt-6">
           <h2 className="text-base font-bold text-[#17231D]">Klasifikasi anggaran</h2>
           <p className="mt-1 text-xs text-[#849289]">Lengkapi struktur program, kegiatan, dan keluaran yang diajukan.</p>
@@ -54,7 +171,6 @@ export default function TambahUsulanPage() {
             ["kementerian_lembaga", "Kementerian Negara / Lembaga"],
             ["unit_eselon", "Unit Eselon I / II"],
             ["satker", "Satker"],
-            ["sasaran_kegiatan", "Sasaran Kegiatan"],
             ["klasifikasi_rincian_output", "Klasifikasi Rincian Output"],
             ["rincian_output", "Rincian Output"],
             ["indikator_ro", "Indikator RO"],
@@ -68,17 +184,6 @@ export default function TambahUsulanPage() {
           <div>
             <label htmlFor="volume_keluaran" className="mb-2 block text-sm font-semibold text-[#334A3C]">Volume Keluaran</label>
             <input id="volume_keluaran" name="volume_keluaran" type="number" min="0" step="any" required className="form-input" />
-          </div>
-        </div>
-        <div>
-          <div>
-            <label htmlFor="kegiatan" className="mb-2 block text-sm font-semibold text-[#334A3C]">Kegiatan</label>
-            <input
-              id="kegiatan"
-              name="kegiatan"
-              placeholder="Nama kegiatan"
-              className="form-input"
-            />
           </div>
         </div>
         <div className="border-t border-[#EDF2EE] pt-6">
@@ -169,6 +274,8 @@ export default function TambahUsulanPage() {
           <Link href="/fakultas/usulan-anggaran" className="rounded-xl border border-[#DCE6DF] px-5 py-3 text-center text-sm font-semibold text-[#64736A] transition hover:bg-[#F5F8F5]">Batal</Link>
           <SubmitButton label="Simpan sebagai draft" loadingLabel="Menyimpan draft..." className="px-5 py-3" />
         </div>
+          </>
+        )}
       </form>
     </div>
   );

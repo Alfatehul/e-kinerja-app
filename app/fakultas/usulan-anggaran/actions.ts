@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { notifyAllBiro } from "@/lib/notifications";
 import { normalizeDocumentLink } from "@/lib/document-link";
+import { PROGRAM_DETAILS, PROGRAM_OPTIONS } from "@/lib/budget-proposal-options";
 
 function optionalNumber(formData: FormData, name: string) {
   const value = String(formData.get(name) ?? "").trim();
@@ -25,6 +26,26 @@ export async function createProposal(formData: FormData) {
       "Profil Fakultas/Unit belum terhubung. Hubungi Admin Biro untuk melengkapi faculty_id.",
     );
   }
+  const year = String(formData.get("year") ?? "").trim();
+  const program = String(formData.get("program") ?? "");
+  const sasaranProgram = String(formData.get("sasaran_program") ?? "");
+  if (!/^\d{4}$/.test(year)) {
+    throw new Error("Tahun anggaran harus berupa empat digit angka.");
+  }
+  const validProgram = PROGRAM_OPTIONS.find((option) => option === program);
+  if (!validProgram) {
+    throw new Error("Program yang dipilih tidak valid.");
+  }
+  const programDetails = PROGRAM_DETAILS[validProgram];
+  if (!programDetails.sasaranProgram.includes(sasaranProgram)) {
+    throw new Error("Sasaran program yang dipilih tidak valid.");
+  }
+  if (
+    formData.get("sasaran_kegiatan") !== programDetails.sasaranKegiatan ||
+    formData.get("kegiatan") !== programDetails.kegiatan
+  ) {
+    throw new Error("Sasaran kegiatan atau nama kegiatan tidak valid.");
+  }
   const supabase = await createClient();
 
   const { count } = await supabase
@@ -32,18 +53,19 @@ export async function createProposal(formData: FormData) {
     .select("*", { count: "exact", head: true })
     .eq("faculty_id", facultyId);
 
-  const number = `USUL-2026-${String((count ?? 0) + 1).padStart(3, "0")}-${facultyId.slice(0, 4).toUpperCase()}`;
+  const number = `USUL-${year}-${String((count ?? 0) + 1).padStart(3, "0")}-${facultyId.slice(0, 4).toUpperCase()}`;
 
   const { data, error } = await supabase
     .from("budget_proposals")
     .insert({
       number,
-      year: formData.get("year") as string,
+      year,
       faculty_id: facultyId,
       kementerian_lembaga: formData.get("kementerian_lembaga") as string,
       unit_eselon: formData.get("unit_eselon") as string,
       satker: formData.get("satker") as string,
       sasaran_kegiatan: formData.get("sasaran_kegiatan") as string,
+      sasaran_program: sasaranProgram,
       klasifikasi_rincian_output: formData.get("klasifikasi_rincian_output") as string,
       rincian_output: formData.get("rincian_output") as string,
       indikator_ro: formData.get("indikator_ro") as string,
@@ -87,6 +109,7 @@ export async function updateProposal(id: string, formData: FormData) {
       unit_eselon: formData.get("unit_eselon") as string,
       satker: formData.get("satker") as string,
       sasaran_kegiatan: formData.get("sasaran_kegiatan") as string,
+      sasaran_program: formData.get("sasaran_program") as string,
       klasifikasi_rincian_output: formData.get("klasifikasi_rincian_output") as string,
       rincian_output: formData.get("rincian_output") as string,
       indikator_ro: formData.get("indikator_ro") as string,

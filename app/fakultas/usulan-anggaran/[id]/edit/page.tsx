@@ -78,6 +78,16 @@ export default async function EditUsulanPage({
           </div>
         </div>
         <div>
+          <label htmlFor="sasaran_program" className="mb-2 block text-sm font-semibold text-[#334A3C]">Sasaran Program</label>
+          <input
+            id="sasaran_program"
+            name="sasaran_program"
+            required
+            defaultValue={proposal.sasaran_program ?? ""}
+            className="form-input"
+          />
+        </div>
+        <div>
           <label htmlFor="program" className="mb-2 block text-sm font-semibold text-[#334A3C]">Program</label>
           <input
             id="program"

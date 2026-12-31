@@ -123,6 +123,7 @@ export default async function UsulanDetailAdminPage({
             ["Kementerian Negara / Lembaga", proposal.kementerian_lembaga],
             ["Unit Eselon I / II", proposal.unit_eselon],
             ["Satker", proposal.satker],
+            ["Sasaran Program", proposal.sasaran_program],
             ["Sasaran Kegiatan", proposal.sasaran_kegiatan],
             ["Klasifikasi Rincian Output", proposal.klasifikasi_rincian_output],
             ["Rincian Output", proposal.rincian_output],

@@ -36,6 +36,8 @@ const realizationUnits = [
   "bulan",
   "artikel",
   "index",
+  "Nilai",
+  "Rp.",
   "judul",
   "%",
 ];
